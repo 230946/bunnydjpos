@@ -679,4 +679,7 @@ router.delete('/contratos/:id', async (req, res) => {
   } catch(e) { res.status(500).json({ error: e.message }); }
 });
 
+// ── Consola única: empresas de DAMACore (ver routes/damacore.js) ──
+router.use('/damacore', require('./damacore').router);
+
 module.exports = router;

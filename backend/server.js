@@ -89,6 +89,9 @@ app.get('/minimercado-admin',(_, res) => res.sendFile(path.join(frontendPath, 'a
 app.get('/peluqueria-admin', (_, res) => res.sendFile(path.join(frontendPath, 'admin-peluqueria.html')));
 app.get('/soporte',          (_, res) => res.sendFile(path.join(frontendPath, 'soporte.html')));
 app.get('/soporte-admin',    (_, res) => res.sendFile(path.join(frontendPath, 'admin-soporte.html')));
+// Pantalla del panel de empresas de DAMACore dentro del super admin (los datos van por /api/superadmin/damacore)
+app.get('/damacore-panel', (req, res, next) => req.originalUrl.split('?')[0].endsWith('/') ? next() : res.redirect(301, '/damacore-panel/'));
+app.get(['/damacore-panel/', '/damacore-panel/:f'], require('./routes/damacore').pantalla);
 app.get('/superadmin',       (_, res) => res.sendFile(path.join(frontendPath, 'superadmin.html')));
 // Portales
 app.get('/portal',           (_, res) => res.sendFile(path.join(frontendPath, 'portal.html')));
