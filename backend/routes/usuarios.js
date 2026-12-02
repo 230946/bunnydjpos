@@ -435,16 +435,24 @@ router.delete('/usuarios/:id', requirePermiso('personal'), async (req, res) => {
       try { await pool.query(`ALTER TABLE horarios DROP FOREIGN KEY \`${fks[0].CONSTRAINT_NAME}\``); } catch {}
     }
   } catch {}
+  // Agrega la columna solo si falta: así cada reinicio no deja «Duplicate column» en el log
+  const agregarColumna = async (col, def) => {
+    try {
+      const { rows } = await pool.query(
+        `SELECT COUNT(*) AS n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='horarios' AND COLUMN_NAME=?`, [col]);
+      if (!parseInt(rows[0]?.n)) await pool.query(`ALTER TABLE horarios ADD COLUMN ${col} ${def}`);
+    } catch (e) { console.error(`horarios.${col}:`, e.message); }
+  };
   try { await pool.query(`ALTER TABLE horarios MODIFY COLUMN usuario_id VARCHAR(36) NULL`); } catch {}
-  try { await pool.query(`ALTER TABLE horarios ADD COLUMN empleado_pel_id VARCHAR(36) NULL`); } catch {}
-  try { await pool.query(`ALTER TABLE horarios ADD COLUMN fecha DATE NULL`); } catch {}
-  try { await pool.query(`ALTER TABLE horarios ADD COLUMN es_libre TINYINT(1) NOT NULL DEFAULT 0`); } catch {}
+  await agregarColumna('empleado_pel_id', 'VARCHAR(36) NULL');
+  await agregarColumna('fecha', 'DATE NULL');
+  await agregarColumna('es_libre', 'TINYINT(1) NOT NULL DEFAULT 0');
   try { await pool.query(`ALTER TABLE horarios MODIFY COLUMN hora_entrada TIME NULL`); } catch {}
   try { await pool.query(`ALTER TABLE horarios MODIFY COLUMN hora_salida TIME NULL`); } catch {}
   // especial=1 → turno programado por el admin para una fecha puntual (festivo,
   // evento): reemplaza al turno semanal ese día. No es fichaje, así que no
   // cuenta en asistencia ni en nómina.
-  try { await pool.query(`ALTER TABLE horarios ADD COLUMN especial TINYINT(1) NOT NULL DEFAULT 0`, [], { silent: true }); } catch {}
+  await agregarColumna('especial', 'TINYINT(1) NOT NULL DEFAULT 0');
 })();
 
 // DATE se serializa como Date JS; forzar YYYY-MM-DD local para evitar el

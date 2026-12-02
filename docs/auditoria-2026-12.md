@@ -23,7 +23,14 @@ Aprobada por el dueño del proyecto y hecha en la rama `limpieza/auditoria-2026-
 Resultado: 78 tablas y 405 endpoints. Verificado arrancando el servidor contra una base con las tablas antiguas: las vacías se borraron, la que tenía datos se respetó,
 `/api/health` responde y las rutas vigentes siguen activas.
 
-**Estado de los riesgos:** R0 ✅ corregido · R1 ✅ corregido · R7 ✅ resuelto (el `JWT_SECRET` de producción se cambió el 2026-12-02) · R2 a R6 abiertos.
+**Estado de los riesgos:** R0 ✅ · R1 ✅ · R2 ✅ · R3 ✅ corregidos · R7 ✅ resuelto (el `JWT_SECRET` de producción se cambió el 2026-12-02) · R4 a R6 abiertos.
+
+## R2 y R3 · Arranque con errores — corregidos (2026-12-02)
+
+- **R2:** en una base nueva, `runMigrations` (`server.js`) agregaba columnas a tablas que se creaban más abajo en su propia lista, `peluqueria.js` modificaba `pel_productos` antes de crearla y la tarea de citas no asistidas corría antes de que existieran las tablas. Ahora `runMigrations` crea primero todas las tablas y después las columnas, `pel_productos` se crea antes de sus columnas y la tarea espera a que las tablas estén listas.
+- **R3:** las migraciones de peluquería (`_ddl`) y de `horarios` (`usuarios.js`) intentaban agregar en cada reinicio columnas que ya existían, y dejaban unos 13 «DB Error» falsos en el log. Ahora revisan si la columna o el índice ya existen antes de agregarlos.
+
+Probado: una base nueva desde `schema_mariadb.sql` arranca con 0 errores en el primer y en el segundo arranque y queda idéntica (853 columnas) a la armada con varios reinicios; una base existente también arranca con 0 errores.
 
 ## R1 · Portales que entran solo con la cédula — corregido (2026-12-02)
 

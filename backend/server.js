@@ -712,7 +712,10 @@ async function runMigrations() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`
     },
   ];
-  for (const m of migrations) {
+  // Primero todas las tablas y después las columnas: en una base nueva, agregar una
+  // columna a una tabla que se crea más abajo en la lista fallaba en el primer arranque.
+  const ordenadas = [...migrations.filter(m => m.createSql), ...migrations.filter(m => !m.createSql)];
+  for (const m of ordenadas) {
     try {
       if (m.createSql) {
         // Migración tipo CREATE TABLE IF NOT EXISTS

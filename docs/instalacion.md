@@ -18,7 +18,7 @@ Requisitos: Node.js 20 o superior, XAMPP (MariaDB) o MariaDB como servicio de Wi
 4. Arrancar: doble clic en `iniciar-todo.bat` (enciende MariaDB si hace falta, abre el backend en el puerto 3001 y el portal en el navegador).
    Para apagar: `detener-todo.bat`.
 
-> En una base **nueva**, el primer arranque deja errores de las tablas de peluquería (ver auditoría, R2). Reinicia una vez el backend y quedan bien.
+> Una base **nueva** queda completa en el primer arranque, sin errores (corregido en la auditoría, R2).
 
 ## En producción
 

@@ -936,11 +936,27 @@ const localDateTime = (tz = 'America/Bogota') => {
 };
 
 // ── Auto-migración ────────────────────────────────────────────────
+// Los ADD COLUMN / ADD INDEX solo se ejecutan si falta la columna o el índice, para que
+// cada reinicio no deje errores «Duplicate column» en el log que tapan los errores reales.
 async function _ddl(sql) {
-  try { await pool.query(sql); } catch (e) { console.error('pel DDL:', e.message); }
+  try {
+    const col = sql.match(/^\s*ALTER TABLE (\w+) ADD COLUMN (\w+)/i);
+    const idx = sql.match(/^\s*ALTER TABLE (\w+) ADD INDEX (\w+)/i);
+    if (col) {
+      const { rows } = await pool.query(`SELECT COUNT(*) AS n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=?`, [col[1], col[2]]);
+      if (parseInt(rows[0]?.n)) return;
+    }
+    if (idx) {
+      const { rows } = await pool.query(`SELECT COUNT(*) AS n FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND INDEX_NAME=?`, [idx[1], idx[2]]);
+      if (parseInt(rows[0]?.n)) return;
+    }
+    await pool.query(sql);
+  } catch (e) { console.error('pel DDL:', e.message); }
 }
 
-(async () => {
+// Promesa que se cumple cuando las tablas de peluquería ya existen; las tareas
+// periódicas la esperan para no fallar en el primer arranque de una base nueva.
+const _pelTablasListas = (async () => {
   // Pausas de turno
   await _ddl(`CREATE TABLE IF NOT EXISTS pel_pausas_turno (
     id           VARCHAR(36)  PRIMARY KEY,
@@ -1207,13 +1223,8 @@ async function _ddl(sql) {
     INDEX idx_neg (negocio_id)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
 
-  // Productos
-  await _ddl(`ALTER TABLE pel_productos ADD COLUMN en_venta TINYINT(1) NOT NULL DEFAULT 0`);
-  await _ddl(`ALTER TABLE pel_productos ADD COLUMN iva_pct DECIMAL(5,2) NOT NULL DEFAULT 0`);
-  await _ddl(`ALTER TABLE pel_productos ADD COLUMN es_paquete TINYINT(1) NOT NULL DEFAULT 0`);
-  await _ddl(`ALTER TABLE pel_productos ADD COLUMN cantidad_paquete INT NULL`);
-  await _ddl(`ALTER TABLE pel_productos ADD COLUMN imagen_url VARCHAR(300) NULL`);
-  await _ddl(`ALTER TABLE pel_productos ADD COLUMN codigo_barras VARCHAR(50) NULL`);
+  // Productos (primero la tabla y después sus columnas nuevas: en una base nueva el
+  // orden inverso fallaba y obligaba a reiniciar)
   await _ddl(`CREATE TABLE IF NOT EXISTS pel_productos (
     id             VARCHAR(36)   PRIMARY KEY,
     negocio_id     VARCHAR(36)   NOT NULL,
@@ -1232,6 +1243,12 @@ async function _ddl(sql) {
     INDEX idx_neg (negocio_id),
     INDEX idx_nombre (nombre)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+  await _ddl(`ALTER TABLE pel_productos ADD COLUMN en_venta TINYINT(1) NOT NULL DEFAULT 0`);
+  await _ddl(`ALTER TABLE pel_productos ADD COLUMN iva_pct DECIMAL(5,2) NOT NULL DEFAULT 0`);
+  await _ddl(`ALTER TABLE pel_productos ADD COLUMN es_paquete TINYINT(1) NOT NULL DEFAULT 0`);
+  await _ddl(`ALTER TABLE pel_productos ADD COLUMN cantidad_paquete INT NULL`);
+  await _ddl(`ALTER TABLE pel_productos ADD COLUMN imagen_url VARCHAR(300) NULL`);
+  await _ddl(`ALTER TABLE pel_productos ADD COLUMN codigo_barras VARCHAR(50) NULL`);
 
   // Movimientos de inventario de productos
   await _ddl(`CREATE TABLE IF NOT EXISTS pel_movimientos_inv (
@@ -3197,8 +3214,11 @@ async function autoCancelarCitasPasadas() {
     }
   } catch (e) { console.error('[auto-cancel]', e.message); }
 }
-autoCancelarCitasPasadas();
-setInterval(autoCancelarCitasPasadas, 5 * 60 * 1000);
+// Arranca cuando las tablas ya existen (en una base nueva, antes fallaba la primera vez)
+_pelTablasListas.then(() => {
+  autoCancelarCitasPasadas();
+  setInterval(autoCancelarCitasPasadas, 5 * 60 * 1000);
+});
 
 // ── Facturas peluquería ───────────────────────────────────────────
 router.get('/facturas', async (req, res) => {
