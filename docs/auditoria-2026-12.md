@@ -21,7 +21,23 @@ Aprobada por el dueño del proyecto y hecha en la rama `limpieza/auditoria-2026-
 | L10 `djmpos-bold` | Pendiente: está fuera de este repositorio |
 
 Resultado: 78 tablas y 405 endpoints. Verificado arrancando el servidor contra una base con las tablas antiguas: las vacías se borraron, la que tenía datos se respetó,
-`/api/health` responde y las rutas vigentes siguen activas. **Los riesgos R1 a R7 siguen abiertos.**
+`/api/health` responde y las rutas vigentes siguen activas.
+
+**Estado de los riesgos:** R0 ✅ corregido · R1 ✅ corregido · R7 ✅ resuelto (el `JWT_SECRET` de producción se cambió el 2026-12-02) · R2 a R6 abiertos.
+
+## R1 · Portales que entran solo con la cédula — corregido (2026-12-02)
+
+Los portales de peluquería (`/api/peluqueria/portal-empleado/*`, `/portal-negocio/*`) y el fichaje (`/api/turno/*`, que además muestra los pagos de nómina)
+se identifican con la cédula o el documento del empleado, sin límite de intentos y con el dato en la URL (quedaba en los registros de nginx).
+
+Corrección (sin cambiar cómo ingresan los empleados):
+- `middleware/limites.js · limiteCredencial`: cuenta solo las respuestas de credencial incorrecta (401/403/404) y bloquea 15 minutos tras 10 fallos
+  en un mismo portal o 30 desde una misma IP. El uso normal nunca suma.
+- La cédula y el documento viajan en las cabeceras `X-Cedula` y `X-Documento`; `portal-empleado.html` y `portal-turno.html` ya las usan.
+  El servidor sigue aceptando el dato en la URL solo para pantallas viejas abiertas (se puede quitar más adelante).
+
+Probado: 20 usos correctos seguidos → todos 200; 10 cédulas o documentos equivocados → 403/404 y desde el 11.º → 429; la forma antigua sigue respondiendo;
+en el navegador el empleado ingresa a su portal y ninguna URL lleva la cédula. Pendiente a futuro: un PIN por empleado en vez de la cédula.
 
 ## R0 · Subidas de archivos sin sesión — corregido (2026-12-02)
 

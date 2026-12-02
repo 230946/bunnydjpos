@@ -22,11 +22,22 @@ const _uploadFotoStorage = multer.diskStorage({
 });
 const uploadFotoProducto = multer({ storage: _uploadFotoStorage, limits: { fileSize: 5 * 1024 * 1024 }, fileFilter: (_, file, cb) => cb(null, !!_FOTO_PROD_EXT[file.mimetype]) });
 
+// ── Portales del empleado: se identifican con la cédula en cada petición ──
+// La cédula llega en la cabecera X-Cedula (o en el cuerpo); la URL solo por
+// compatibilidad con pantallas viejas. Los intentos con cédula incorrecta se
+// limitan por IP y por portal (middleware/limites.js · limiteCredencial).
+const { limiteCredencial, datoEmpleado } = require('../middleware/limites');
+const cedulaDe = req => datoEmpleado(req, 'x-cedula', 'cedula');
+router.use(['/portal-empleado', '/portal-negocio'], limiteCredencial({
+  cuenta: req => req.originalUrl.split('?')[0].split('/').slice(0, 5).join('/'), // /api/peluqueria/portal-x/<id>
+  conCredencial: req => !!cedulaDe(req),
+}));
+
 // ── Ruta pública: portal del empleado (sin auth) ─────────────────
 router.get('/portal-empleado/:id', async (req, res) => {
   try {
     const empId = String(req.params.id);
-    const cedulaIngresada = req.query.cedula ? String(req.query.cedula).trim() : null;
+    const cedulaIngresada = cedulaDe(req);
 
     const { rows: empR } = await pool.query(
       `SELECT id, negocio_id, nombre, apellido, cedula, cargo, especialidad, foto_url, categoria_id
@@ -127,7 +138,7 @@ router.get('/portal-empleado/:id', async (req, res) => {
 router.get('/portal-negocio/:negocio_id', async (req, res) => {
   try {
     const negocioId = String(req.params.negocio_id);
-    const cedulaIngresada = req.query.cedula ? String(req.query.cedula).trim() : null;
+    const cedulaIngresada = cedulaDe(req);
 
     if (!cedulaIngresada) {
       return res.status(401).json({ requiresAuth: true });
@@ -576,7 +587,7 @@ async function _citasHistorial(empId, negocioId, desdeIn, hastaIn) {
 
 router.get('/portal-negocio/:negocioId/citas-historial', async (req, res) => {
   try {
-    const { cedula, desde, hasta } = req.query;
+    const { desde, hasta } = req.query, cedula = cedulaDe(req);
     if (!cedula) return res.status(400).json({ error: 'cedula requerida' });
     const negocioId = req.params.negocioId;
     const { rows: empR } = await pool.query(
@@ -590,7 +601,7 @@ router.get('/portal-negocio/:negocioId/citas-historial', async (req, res) => {
 
 router.get('/portal-empleado/:empId/citas-historial', async (req, res) => {
   try {
-    const { cedula, desde, hasta } = req.query;
+    const { desde, hasta } = req.query, cedula = cedulaDe(req);
     const { rows: empR } = await pool.query(
       `SELECT id, negocio_id FROM pel_empleados WHERE BINARY id=? AND TRIM(cedula)=TRIM(?) AND activo=1 LIMIT 1`,
       [req.params.empId, cedula]

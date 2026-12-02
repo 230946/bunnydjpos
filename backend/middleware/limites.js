@@ -88,4 +88,30 @@ function crearLimiteLogin({ maxCuenta = 8, maxIp = 30, ventanaMs = 15 * 60 * 100
   };
 }
 
-module.exports = { ipCliente, limitePorIp, crearLimiteLogin };
+// Para rutas públicas que se identifican con un dato del empleado (cédula o documento)
+// en cada petición, como los portales de peluquería y el fichaje de turno.
+// Solo cuentan las respuestas de credencial incorrecta (por defecto 401/403/404):
+// quien trabaja normal nunca suma, y quien prueba cédulas al azar se bloquea.
+//   cuenta(req)        → a qué portal se intenta entrar (negocio o empleado)
+//   conCredencial(req) → si la petición trae el dato; sin él no es un intento
+function limiteCredencial({ cuenta, conCredencial, fallos = [401, 403, 404], maxCuenta = 10, maxIp = 30, ventanaMs = 15 * 60 * 1000 }) {
+  const lim = crearLimiteLogin({ maxCuenta, maxIp, ventanaMs });
+  return (req, res, next) => {
+    if (!conCredencial(req)) return next();
+    const c = cuenta(req);
+    if (!lim.registrar(req, c)) return res.status(429).json({ error: MSG_LIMITE, message: MSG_LIMITE });
+    res.on('finish', () => { if (!fallos.includes(res.statusCode)) lim.exito(req, c); });
+    next();
+  };
+}
+
+// Dato de identificación del empleado: primero la cabecera (no queda en los registros
+// del servidor), luego el cuerpo y, por compatibilidad con pantallas viejas, la URL.
+function datoEmpleado(req, cabecera, campo) {
+  let v = req.get(cabecera);
+  if (v) { try { v = decodeURIComponent(v); } catch {} }
+  v = v || req.body?.[campo] || req.query?.[campo];
+  return v ? String(v).trim() : null;
+}
+
+module.exports = { ipCliente, limitePorIp, crearLimiteLogin, limiteCredencial, datoEmpleado };

@@ -339,10 +339,12 @@ function _getSesKey() {
   const nid = _getNegocioId();
   return nid ? 'portal_neg_'+nid : null;
 }
-function _apiUrl(cedula) {
-  if (empId) return `${API}/peluqueria/portal-empleado/${encodeURIComponent(empId)}?cedula=${encodeURIComponent(cedula)}`;
-  return `${API}/peluqueria/portal-negocio/${encodeURIComponent(_getNegocioId())}?cedula=${encodeURIComponent(cedula)}`;
+// La cédula viaja en la cabecera X-Cedula, no en la URL (así no queda en los registros del servidor)
+function _apiUrl() {
+  if (empId) return `${API}/peluqueria/portal-empleado/${encodeURIComponent(empId)}`;
+  return `${API}/peluqueria/portal-negocio/${encodeURIComponent(_getNegocioId())}`;
 }
+const _conCedula = cedula => ({ headers: { 'X-Cedula': encodeURIComponent(cedula) } });
 function _mostrarFormulario() {
   document.getElementById('loginForm').style.display='block';
   document.getElementById('sinEnlaceMsg').style.display='none';
@@ -457,7 +459,7 @@ function verificarAlertasCitas() {
 
 async function cargarDatos(cedula) {
   try {
-    const r = await fetch(_apiUrl(cedula));
+    const r = await fetch(_apiUrl(), _conCedula(cedula));
     if (!r.ok) return;
     const data = await r.json();
     actualizarSecciones(data);
@@ -485,7 +487,7 @@ async function cargarHistorialCitas() {
     const base = empId
       ? `${API}/peluqueria/portal-empleado/${empId}/citas-historial`
       : `${API}/peluqueria/portal-negocio/${encodeURIComponent(_getNegocioId())}/citas-historial`;
-    const r = await fetch(`${base}?cedula=${encodeURIComponent(_cedulaActiva)}&desde=${desde}&hasta=${hasta}`);
+    const r = await fetch(`${base}?desde=${desde}&hasta=${hasta}`, _conCedula(_cedulaActiva));
     if (!r.ok) return;
     const { items, tendencia } = await r.json();
     renderHistorialCitasChart(tendencia||[], desde, hasta);
@@ -969,7 +971,7 @@ async function iniciarSesion(){
   btn.disabled=true;btn.textContent='Verificando...';
   document.getElementById('loginErr').style.display='none';
   try{
-    const r=await fetch(_apiUrl(cedula));
+    const r=await fetch(_apiUrl(), _conCedula(cedula));
     const data=await r.json();
     if(!r.ok){
       // Si el empleado no existe con ese ID, pasar al modo negocio+cédula
@@ -1058,7 +1060,7 @@ async function init(){
   const cedGuardada=key ? sessionStorage.getItem(key) : null;
   if(cedGuardada){
     try{
-      const r=await fetch(_apiUrl(cedGuardada));
+      const r=await fetch(_apiUrl(), _conCedula(cedGuardada));
       if(r.ok){
         _cedulaActiva = cedGuardada;
         const ok = await mostrarPortal(await r.json());

@@ -23,6 +23,16 @@
 const router = require('express').Router();
 const { v4: uuid } = require('uuid');
 const { pool, ph } = require('../db');
+const { limiteCredencial, datoEmpleado } = require('../middleware/limites');
+
+// El documento llega en la cabecera X-Documento (o en el cuerpo); la URL solo por
+// compatibilidad con pantallas viejas. Los intentos con un documento que no existe
+// se limitan por IP y por negocio, para que nadie pueda probar documentos al azar.
+const documentoDe = req => datoEmpleado(req, 'x-documento', 'documento');
+router.use(limiteCredencial({
+  cuenta: req => req.originalUrl.split('?')[0].split('/').slice(0, 4).join('/'), // /api/turno/<negocio>
+  conCredencial: req => !!documentoDe(req),
+}));
 
 const localDateTime = (tz = 'America/Bogota') => {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false }).formatToParts(new Date());
@@ -48,10 +58,10 @@ async function _buscarUsuario(negocioIdParam, documento) {
   return rows[0] || null;
 }
 
-// GET /api/turno/:negocioId?documento=X — estado del turno de hoy
+// GET /api/turno/:negocioId (cabecera X-Documento) — estado del turno de hoy
 router.get('/:negocioId', async (req, res) => {
   try {
-    const documento = req.query.documento ? String(req.query.documento).trim() : null;
+    const documento = documentoDe(req);
     if (!documento) return res.status(400).json({ error: 'Ingresa tu número de documento' });
 
     const user = await _buscarUsuario(req.params.negocioId, documento);
@@ -67,10 +77,10 @@ router.get('/:negocioId', async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// GET /api/turno/:negocioId/historial-pago?documento=X — pagos ya pagados del empleado
+// GET /api/turno/:negocioId/historial-pago (cabecera X-Documento) — pagos ya pagados del empleado
 router.get('/:negocioId/historial-pago', async (req, res) => {
   try {
-    const documento = req.query.documento ? String(req.query.documento).trim() : null;
+    const documento = documentoDe(req);
     if (!documento) return res.status(400).json({ error: 'Ingresa tu número de documento' });
 
     const user = await _buscarUsuario(req.params.negocioId, documento);
@@ -91,7 +101,7 @@ router.get('/:negocioId/historial-pago', async (req, res) => {
 // POST /api/turno/:negocioId  { documento, accion: 'iniciar'|'finalizar' }
 router.post('/:negocioId', async (req, res) => {
   try {
-    const documento = req.body.documento ? String(req.body.documento).trim() : null;
+    const documento = documentoDe(req);
     const { accion } = req.body;
     if (!documento || !accion) return res.status(400).json({ error: 'Faltan datos' });
     if (!['iniciar', 'finalizar'].includes(accion)) return res.status(400).json({ error: 'Acción no válida' });
