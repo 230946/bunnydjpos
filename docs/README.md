@@ -11,7 +11,7 @@ y el super admin desde el que se administra toda la plataforma, incluidas las em
 | [Arquitectura](#arquitectura) | Piezas del sistema y cómo se conectan (este documento) |
 | [Flujos](flujos.md) | Diagramas de los procesos principales: ingreso, venta, Bold, domicilios, citas, caja, despliegue |
 | [Base de datos](base-de-datos.md) | Las 78 tablas por área, con diagramas entidad-relación y todas las columnas |
-| [API](api.md) | Los 405 endpoints, quién puede llamarlos y en qué archivo están |
+| [API](api.md) | Los 407 endpoints, quién puede llamarlos y en qué archivo están |
 | [Conectores](conectores.md) | Servicios externos (Bold, correo, IA, DAMACore), variables de entorno y librerías |
 | [Instalación y operación](instalacion.md) | Montarlo en el PC, actualizar producción, comandos útiles, respaldo |
 | [Auditoría 2026-12](auditoria-2026-12.md) | Hallazgos, limpieza realizada y riesgos pendientes |
@@ -108,7 +108,7 @@ flowchart LR
 | Peluquería / spa | `/peluqueria` → `pos-peluqueria.html` | `/peluqueria-admin` | `/reservas` (público), `/portal-empleado` |
 | Domicilios (cualquier tipo) | — | `/domicilios` | `/domiciliario`, `/rider` (enlace por pedido) |
 | Soporte técnico | `/soporte` | `/soporte-admin` | Base de conocimiento y academia públicas |
-| Plataforma | — | `/superadmin` | `analitica-superadmin.html`, consola DAMACore en `/damacore-panel/` |
+| Plataforma | — | `/superadmin` | `analitica-superadmin.html`, consola DAMACore en `/damacore-panel/`, **📚 Documentación** (esta documentación, con descarga en PDF) |
 
 Pantallas generales: `/` (inicio comercial), `/login`, `/restablecer`, `/portal` (elige la app), `/turno` (fichaje), `/vitrina` (catálogo público), `/atril` (partituras y notas).
 

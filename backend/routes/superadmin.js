@@ -623,4 +623,7 @@ router.delete('/contratos/:id', async (req, res) => {
 // ── Consola única: empresas de DAMACore (ver routes/damacore.js) ──
 router.use('/damacore', require('./damacore').router);
 
+// ── Documentación técnica de DJPOS y DAMACore (ver routes/documentacion.js) ──
+router.use('/docs', require('./documentacion'));
+
 module.exports = router;

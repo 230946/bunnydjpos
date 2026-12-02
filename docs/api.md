@@ -1,6 +1,6 @@
 # API de DJPOS
 
-> Inventario generado leyendo `backend/server.js` y `backend/routes/*.js` (405 endpoints).
+> Inventario generado leyendo `backend/server.js` y `backend/routes/*.js` (407 endpoints).
 > **Acceso** combina el middleware de la ruta con los `router.use(...)` que la preceden en su archivo.
 > «público» = no hay middleware: la ruta valida por su cuenta (token de un enlace, clave del negocio) o es abierta a propósito
 > (menú, reservas, webhook de Bold). «sesión» = cualquier usuario con sesión iniciada del negocio.
@@ -22,6 +22,7 @@
 | [Pagos Bold](#pagos-bold) | `/api/bold` | 7 |
 | [Clientes](#clientes) | `/api/admin` | 6 |
 | [Consola DAMACore (super admin)](#consola-damacore-super-admin) | `/api/superadmin/damacore` | 1 |
+| [Documentación técnica (super admin)](#documentación-técnica-super-admin) | `/api/superadmin/docs` | 2 |
 | [Domicilios](#domicilios) | `/api/domicilios` | 27 |
 | [Inventario](#inventario) | `/api/inventario` | 11 |
 | [Peluquería y spa](#peluquería-y-spa) | `/api/peluqueria` | 96 |
@@ -200,6 +201,15 @@ Archivo: `backend/routes/damacore.js` · prefijo `/api/superadmin/damacore`
 | Método | Ruta | Acceso | Línea |
 |---|---|---|---|
 | ALL | `/api/superadmin/damacore/^\/(.+)$/` | super admin (heredado de superadmin.js) | 34 |
+
+## Documentación técnica (super admin)
+
+Archivo: `backend/routes/documentacion.js` · prefijo `/api/superadmin/docs`
+
+| Método | Ruta | Acceso | Línea |
+|---|---|---|---|
+| GET | `/api/superadmin/docs/` | super admin (heredado de superadmin.js) | 45 |
+| GET | `/api/superadmin/docs/:sistema/:archivo` | super admin (heredado de superadmin.js) | 53 |
 
 ## Domicilios
 

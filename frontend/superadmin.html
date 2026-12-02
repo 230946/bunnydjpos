@@ -185,7 +185,40 @@ tr:hover td{background:var(--bg2)}
   .modal,.md{max-width:100%;width:100%;border-radius:var(--rl) var(--rl) 0 0;max-height:92vh;margin:0}
   .est-grid{gap:10px}
   .mod-grid{grid-template-columns:1fr}
-}</style>
+}
+/* ── Documentación técnica ── */
+.doc-wrap{display:grid;grid-template-columns:250px 1fr;gap:14px;align-items:start}
+.doc-nav{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);padding:10px;max-height:calc(100vh - 96px);overflow:auto}
+.doc-sis{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);margin:10px 6px 4px}
+.doc-sis:first-child{margin-top:2px}
+.doc-sis small{display:block;font-weight:400;text-transform:none;letter-spacing:0;color:var(--text3)}
+.doc-link{display:block;width:100%;text-align:left;background:none;border:0;border-radius:var(--r);padding:7px 9px;font-size:13px;color:var(--text);cursor:pointer}
+.doc-link:hover{background:var(--bg2)}
+.doc-link.active{background:var(--green-l);color:var(--green-d);font-weight:600}
+.doc-main{min-width:0;height:calc(100vh - 96px);display:flex;flex-direction:column}
+.doc-main .doc-art{flex:1;overflow:auto}
+.doc-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.doc-ruta{font-size:12px;color:var(--text2)}
+.doc-acc{display:flex;gap:8px;flex-wrap:wrap}
+.doc-acc .btn:not(.btn-primary){background:var(--bg);border:0.5px solid var(--border2);color:var(--text)}
+.doc-art{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);padding:22px 26px;line-height:1.6;font-size:14px;overflow-wrap:anywhere}
+.doc-vacio{color:var(--text3);font-size:13px;padding:10px}
+.doc-art h1{font-size:24px;color:var(--green-d);border-bottom:2px solid var(--green);padding-bottom:6px;margin:0 0 14px}
+.doc-art h2{font-size:18px;color:var(--green-d);border-bottom:0.5px solid var(--border2);padding-bottom:4px;margin:26px 0 10px}
+.doc-art h3{font-size:15px;margin:18px 0 8px}
+.doc-art p,.doc-art ul,.doc-art ol{margin:0 0 10px}
+.doc-art ul,.doc-art ol{padding-left:22px}
+.doc-art a{color:var(--green)}
+.doc-art code{font-family:Consolas,monospace;font-size:12.5px;background:var(--bg2);padding:1px 5px;border-radius:4px}
+.doc-art pre{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r);padding:10px 12px;overflow:auto}
+.doc-art pre code{background:none;padding:0}
+.doc-art table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:12.5px;display:block;overflow-x:auto}
+.doc-art th{background:var(--bg3);text-align:left}
+.doc-art th,.doc-art td{border:0.5px solid var(--border2);padding:5px 8px;vertical-align:top}
+.doc-art blockquote{margin:8px 0;padding:6px 12px;border-left:4px solid var(--green);background:var(--bg2);color:var(--text2)}
+.doc-art .mermaid{background:#fff;border-radius:var(--r);padding:10px;margin:10px 0 16px;overflow-x:auto;text-align:center}
+@media(max-width:820px){.doc-wrap{grid-template-columns:1fr}.doc-nav{max-height:none}.doc-main{height:auto;display:block}.doc-main .doc-art{overflow:visible;padding:16px}}
+</style>
 </head>
 <body>
 
@@ -231,6 +264,7 @@ tr:hover td{background:var(--bg2)}
     <button class="nav-btn" onclick="showPanel('actividad',this)">📜 Actividad</button>
     <button class="nav-btn" onclick="showPanel('contratos',this)">📄 Contratos</button>
     <button class="nav-btn" onclick="showPanel('damacore',this)">🧩 Empresas DAMACore</button>
+    <button class="nav-btn" onclick="showPanel('docs',this)">📚 Documentación</button>
     <div style="margin-top:auto;padding-top:16px;border-top:0.5px solid var(--border)">
       <button class="nav-btn" onclick="toggleFullscreenPOS()">⛶ Pantalla completa</button>
       <button class="nav-btn" onclick="abrirCambiarPassword()">🔑 Cambiar contraseña</button>
@@ -254,6 +288,7 @@ tr:hover td{background:var(--bg2)}
     <button class="sa-nav-icon" onclick="showPanel('actividad',this)">📜<span class="lbl">Actividad</span></button>
     <button class="sa-nav-icon" onclick="showPanel('contratos',this)">📄<span class="lbl">Contratos</span></button>
     <button class="sa-nav-icon" onclick="showPanel('damacore',this)">🧩<span class="lbl">DAMACore</span></button>
+    <button class="sa-nav-icon" onclick="showPanel('docs',this)">📚<span class="lbl">Docs</span></button>
     <div class="mob-sidebar-bot">
       <button class="sa-nav-icon" onclick="toggleFullscreenPOS()">⛶<span class="lbl">Pantalla</span></button>
       <button class="sa-nav-icon" onclick="window.open('/manual-superadmin.html','_blank')">❓<span class="lbl">Ayuda</span></button>
@@ -442,6 +477,23 @@ tr:hover td{background:var(--bg2)}
       <!-- EMPRESAS DAMACORE (ERP/CRM): el panel de empresas de DAMACore, servido por este backend en /damacore-panel/ -->
       <div class="panel" id="panel-damacore">
         <iframe id="damacore-frame" title="Empresas DAMACore" style="width:100%;height:calc(100vh - 96px);min-height:520px;border:0;border-radius:var(--r);background:transparent;display:block"></iframe>
+      </div>
+
+      <!-- DOCUMENTACIÓN TÉCNICA de DJPOS y DAMACore (docs/ de cada repositorio, vía /api/superadmin/docs) -->
+      <div class="panel" id="panel-docs">
+        <div class="doc-wrap">
+          <aside class="doc-nav" id="doc-nav"><div class="doc-vacio">Cargando…</div></aside>
+          <section class="doc-main">
+            <div class="doc-bar">
+              <div class="doc-ruta" id="doc-ruta"></div>
+              <div class="doc-acc">
+                <button class="btn btn-sm" onclick="docPdf(false)" title="Guardar este documento en PDF">⬇ PDF de este documento</button>
+                <button class="btn btn-sm btn-primary" onclick="docPdf(true)" title="Guardar toda la documentación de este sistema en un PDF">⬇ PDF completo</button>
+              </div>
+            </div>
+            <article class="doc-art" id="doc-art"><div class="doc-vacio">Elige un documento.</div></article>
+          </section>
+        </div>
       </div>
 
       <!-- CONTRATOS -->
@@ -862,7 +914,7 @@ function showPanel(p,btn){
   document.querySelectorAll('.sa-nav-icon').forEach(el=>el.classList.remove('active'));
   document.getElementById('panel-'+p).classList.add('active');
   if(btn) btn.classList.add('active');
-  const titles={dashboard:'Dashboard',negocios:'Negocios',usuarios:'Usuarios',establecimientos:'Por establecimiento',facturacion:'Facturación',planes:'Planes & Licencias',actividad:'Log de actividad',contratos:'Contratos',damacore:'Empresas DAMACore (ERP · CRM)'};
+  const titles={dashboard:'Dashboard',negocios:'Negocios',usuarios:'Usuarios',establecimientos:'Por establecimiento',facturacion:'Facturación',planes:'Planes & Licencias',actividad:'Log de actividad',contratos:'Contratos',damacore:'Empresas DAMACore (ERP · CRM)',docs:'Documentación técnica'};
   document.getElementById('topbar-title').textContent=titles[p]||p;
   if(p==='negocios') loadNegocios();
   if(p==='usuarios') loadUsuarios();
@@ -872,6 +924,107 @@ function showPanel(p,btn){
   if(p==='actividad') initActividad();
   if(p==='contratos') loadContratos();
   if(p==='damacore'){ const fr=document.getElementById('damacore-frame'); if(!fr.src) fr.src='/damacore-panel/'; }
+  if(p==='docs') initDocs();
+}
+
+// ── Documentación técnica (docs/ de DJPOS y DAMACore, solo super admin) ──
+const DOC={lista:null,sis:null,arch:null,libs:null,n:0};
+const escD=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const docSlug=t=>t.trim().toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu,'').replace(/\s/g,'-');
+const docNombre=d=>d.archivo==='README.md'?'Inicio y arquitectura':d.titulo.replace(/\s+de\s+(DJPOS|DAMACore)\b/,'');
+function docLibs(){
+  if(DOC.libs) return DOC.libs;
+  const cargar=src=>new Promise((ok,ko)=>{ const e=document.createElement('script'); e.src=src; e.onload=ok; e.onerror=()=>ko(new Error('No se pudo cargar el visor de documentos. Revisa la conexión.')); document.head.appendChild(e); });
+  DOC.libs=Promise.all([cargar('https://cdn.jsdelivr.net/npm/marked@12/marked.min.js'),cargar('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js')])
+    .then(()=>mermaid.initialize({startOnLoad:false,theme:'neutral',securityLevel:'strict'}))
+    .catch(e=>{ DOC.libs=null; throw e; });
+  return DOC.libs;
+}
+async function docApi(p){
+  const r=await fetch('/api/superadmin/docs'+p,{headers:{Authorization:'Bearer '+token}});
+  if(!r.ok){ let m='Error '+r.status; try{ m=(await r.json()).error||m; }catch{} throw new Error(m); }
+  return p.endsWith('.md')?r.text():r.json();
+}
+async function initDocs(){
+  if(DOC.lista) return;
+  const nav=document.getElementById('doc-nav');
+  try{ DOC.lista=await docApi(''); }catch(e){ nav.innerHTML='<div class="doc-vacio">'+escD(e.message)+'</div>'; return; }
+  nav.innerHTML=DOC.lista.map(s=>`<div class="doc-sis">${escD(s.titulo)}<small>${escD(s.sub)}</small></div>`+
+    (s.disponible&&s.docs.length?s.docs.map(d=>`<button class="doc-link" data-s="${escD(s.id)}" data-a="${escD(d.archivo)}">${escD(docNombre(d))}</button>`).join('')
+      :`<div class="doc-vacio">No se encontró la carpeta de documentación en el servidor.</div>`)).join('');
+  nav.onclick=e=>{ const b=e.target.closest('.doc-link'); if(b) docAbrir(b.dataset.s,b.dataset.a); };
+  const primero=DOC.lista.find(s=>s.docs.length);
+  if(primero) docAbrir(primero.id,primero.docs[0].archivo);
+}
+async function docAbrir(sis,arch,ancla){
+  const art=document.getElementById('doc-art'), s=DOC.lista.find(x=>x.id===sis), d=s&&s.docs.find(x=>x.archivo===arch);
+  if(!d) return;
+  DOC.sis=sis; DOC.arch=arch;
+  document.querySelectorAll('.doc-link').forEach(b=>b.classList.toggle('active',b.dataset.s===sis&&b.dataset.a===arch));
+  document.getElementById('doc-ruta').textContent=s.titulo+' › '+docNombre(d);
+  art.innerHTML='<div class="doc-vacio">Cargando…</div>';
+  try{
+    const [md]=await Promise.all([docApi('/'+sis+'/'+arch),docLibs()]);
+    await docPintar(art,md,sis,'');
+    const el=ancla&&document.getElementById(ancla);
+    if(el) el.scrollIntoView({block:'start'}); else art.scrollTop=0;
+  }catch(e){ art.innerHTML='<div class="doc-vacio">'+escD(e.message)+'</div>'; }
+}
+// Markdown → HTML, con enlaces entre documentos dentro del visor y diagramas Mermaid dibujados
+async function docPintar(cont,md,sis,prefijo){
+  cont.innerHTML=marked.parse(md);
+  cont.querySelectorAll('h1,h2,h3').forEach(h=>{ h.id=prefijo+docSlug(h.textContent); });
+  const s=DOC.lista.find(x=>x.id===sis);
+  cont.querySelectorAll('a[href]').forEach(a=>{
+    const h=a.getAttribute('href');
+    if(/^https?:\/\//.test(h)){ a.target='_blank'; a.rel='noopener'; return; }
+    if(h.startsWith('#')){ a.onclick=e=>{ e.preventDefault(); const el=document.getElementById(prefijo+h.slice(1)); if(el) el.scrollIntoView({behavior:'smooth'}); }; return; }
+    const m=h.match(/^([\w.-]+\.md)(?:#(.*))?$/);
+    if(m&&s.docs.some(d=>d.archivo===m[1])){ a.href='#'; a.onclick=e=>{ e.preventDefault(); docAbrir(sis,m[1],m[2]); }; return; }
+    const span=document.createElement('span'); span.textContent=a.textContent; a.replaceWith(span); // enlaces a archivos fuera de docs/
+  });
+  for(const c of [...cont.querySelectorAll('pre code.language-mermaid')]){
+    const div=document.createElement('div'); div.className='mermaid';
+    try{ const {svg}=await mermaid.render('docmm'+(++DOC.n),c.textContent); div.innerHTML=svg;
+      const vb=(div.querySelector('svg')?.getAttribute('viewBox')||'').split(/\s+/).map(Number);
+      if(vb.length===4&&vb[2]/vb[3]>1.6&&vb[2]>700) div.classList.add('ancho'); }
+    catch(e){ div.textContent='No se pudo dibujar este diagrama.'; }
+    c.parentElement.replaceWith(div);
+  }
+}
+const DOC_PRINT_CSS=`@page{size:A4;margin:18mm 14mm}@page portada{size:A4;margin:0}@page ancho{size:A4 landscape;margin:14mm}
+*{box-sizing:border-box}body{font:10.5pt/1.5 "Segoe UI",Arial,sans-serif;color:#1d2430;margin:0}
+.portada{page:portada;height:296mm;display:flex;flex-direction:column;justify-content:center;padding:0 24mm;break-after:page;background:linear-gradient(160deg,#0f5132,#14795a 55%,#1aa37a);color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.portada h1{font-size:34pt;margin:0 0 6mm;color:#fff;border:0}.portada .sub{font-size:14pt;margin-bottom:14mm;opacity:.92}.portada .meta{font-size:10pt;line-height:1.7;opacity:.85}
+.cap{break-before:page}h1,h2,h3{color:#0f5132;break-after:avoid}h1{font-size:21pt;border-bottom:3px solid #1aa37a;padding-bottom:4px;margin-top:0}h2{font-size:15pt;border-bottom:1px solid #d6e4dd;margin-top:22px}h3{font-size:12pt}
+a{color:#14795a;text-decoration:none}code{font-family:Consolas,monospace;font-size:9pt;background:#f1f5f3;padding:1px 4px;border-radius:3px}
+pre{background:#f6f8f7;border:1px solid #e1e8e4;border-radius:6px;padding:8px 10px;white-space:pre-wrap;break-inside:avoid}pre code{background:none}
+table{border-collapse:collapse;width:100%;font-size:8.8pt;margin:8px 0 12px}tr{break-inside:avoid}th{background:#e8f3ee;color:#0f5132;text-align:left}th,td{border:1px solid #d6e4dd;padding:4px 6px;vertical-align:top;word-break:break-word}
+thead{display:table-header-group}th,tbody tr:nth-child(even){-webkit-print-color-adjust:exact;print-color-adjust:exact}tbody tr:nth-child(even){background:#fafcfb}
+blockquote{margin:8px 0;padding:6px 12px;border-left:4px solid #1aa37a;background:#f1f8f5}
+.mermaid{text-align:center;margin:10px 0 14px;break-inside:avoid}.mermaid svg{max-width:100%!important;height:auto;max-height:235mm}
+.ancho{page:ancho;break-before:page;break-after:page}.ancho svg{max-height:165mm}`;
+// Abre una versión para imprimir y el navegador ofrece «Guardar como PDF»
+async function docPdf(todo){
+  const s=DOC.lista&&DOC.lista.find(x=>x.id===DOC.sis);
+  if(!s){ showToast('Elige primero un documento'); return; }
+  const lista=todo?s.docs:s.docs.filter(d=>d.archivo===DOC.arch);
+  const w=window.open('','_blank');
+  if(!w){ showToast('El navegador bloqueó la ventana: permite las ventanas emergentes de este sitio'); return; }
+  w.document.write('<!doctype html><meta charset="utf-8"><title>Preparando el PDF…</title><p style="font:15px Segoe UI,Arial;padding:24px">Preparando el PDF, un momento…</p>');
+  try{
+    await docLibs();
+    const partes=[];
+    for(const d of lista){ const div=document.createElement('div'); await docPintar(div,await docApi('/'+s.id+'/'+d.archivo),s.id,d.archivo.replace(/\.md$/i,'')+'-'); partes.push('<section class="cap">'+div.innerHTML+'</section>'); }
+    const fecha=new Date().toLocaleDateString('es-CO',{year:'numeric',month:'long',day:'numeric'});
+    const sub=todo?s.sub:docNombre(lista[0]);
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escD(s.titulo+' - '+(todo?'Documentación técnica':docNombre(lista[0])))}</title><style>${DOC_PRINT_CSS}</style></head><body>
+      <div class="portada"><h1>${escD(s.titulo)}</h1><div class="sub">${escD(sub)}</div><div class="meta">Documentación técnica · ${escD(fecha)}<br>© 2026 Juan Manuel Franco Rodríguez. Todos los derechos reservados.<br>Software de uso propietario y registrado.</div></div>
+      ${partes.join('')}</body></html>`);
+    w.document.close();
+    setTimeout(()=>{ w.focus(); w.print(); },500);
+  }catch(e){ w.document.body.innerHTML='<p style="font:15px Segoe UI,Arial;padding:24px">No se pudo preparar el PDF: '+escD(e.message)+'</p>'; }
 }
 
 function closeModal(id){ document.getElementById(id).style.display='none'; }
