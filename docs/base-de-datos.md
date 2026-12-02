@@ -17,7 +17,6 @@ flowchart LR
   A[schema_mariadb.sql<br/>instalación inicial] --> B[(MariaDB<br/>bunnydjpos)]
   C[server.js · runMigrations<br/>agrega columnas faltantes al arrancar] --> B
   D[routes/*.js<br/>CREATE TABLE IF NOT EXISTS<br/>al cargar cada módulo] --> B
-  E[migrate_*.js / fix_*.js<br/>scripts manuales antiguos] -. obsoletos, ver auditoría .-> B
 ```
 
 ## Plataforma, negocios y planes
