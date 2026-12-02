@@ -255,7 +255,7 @@ Relaciones: `usuario_id` → `usuarios`
 
 ### `sesiones` ⚠️
 
-> **Solo se escribe al iniciar sesión; nadie la lee ni la limpia (crece sin límite).**
+> **Historial de ingresos: una fila por inicio de sesión. Se conservan 30 días; lo más viejo se borra solo cada día (server.js · limpiarSesiones).**
 
 | Columna | Tipo | Nulo | Llave | Por defecto |
 |---|---|---|---|---|

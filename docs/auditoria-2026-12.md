@@ -23,7 +23,12 @@ Aprobada por el dueño del proyecto y hecha en la rama `limpieza/auditoria-2026-
 Resultado: 78 tablas y 405 endpoints. Verificado arrancando el servidor contra una base con las tablas antiguas: las vacías se borraron, la que tenía datos se respetó,
 `/api/health` responde y las rutas vigentes siguen activas.
 
-**Estado de los riesgos:** R0 ✅ · R1 ✅ · R2 ✅ · R3 ✅ corregidos · R7 ✅ resuelto (el `JWT_SECRET` de producción se cambió el 2026-12-02) · R4 a R6 abiertos.
+**Estado de los riesgos:** todos cerrados. R0 a R5 corregidos, R6 resuelto con la limpieza (L6) y R7 resuelto (el `JWT_SECRET` de producción se cambió el 2026-12-02).
+
+## R4 y R5 · corregidos (2026-12-02)
+
+- **R4:** `server.js · limpiarSesiones` borra al arrancar y cada 24 horas las filas de `sesiones` de más de 30 días; la tabla queda como historial reciente de ingresos. Probado: una sesión de hace 40 días se borra y la de hoy se conserva.
+- **R5:** `.env.example` ahora explica `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `ANTHROPIC_API_KEY` y `BOLD_API_URL`, y ya no trae `ALLOWED_ORIGIN`, que el código nunca leyó (CORS sigue abierto a `*`; restringirlo es una decisión aparte).
 
 ## R2 y R3 · Arranque con errores — corregidos (2026-12-02)
 

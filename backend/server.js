@@ -767,6 +767,18 @@ async function runMigrations() {
   }
 }
 
+// ── Limpieza de la tabla sesiones ─────────────────────────────────
+// Cada ingreso deja una fila (routes/auth.js). Se conservan 30 días como historial
+// de ingresos y lo más viejo se borra, para que la tabla no crezca sin límite.
+async function limpiarSesiones() {
+  try {
+    const { rows } = await pool.query(`DELETE FROM sesiones WHERE expira < NOW() - INTERVAL 30 DAY`);
+    if (rows.affectedRows) console.log(`🧹 Sesiones de más de 30 días borradas: ${rows.affectedRows}`);
+  } catch (e) {
+    console.error('Error limpiando sesiones:', e.message);
+  }
+}
+
 // ── Arrancar ──────────────────────────────────────────────────────
 server.listen(PORT, async () => {
   console.log(`\n🐰 BUNNYDJPOS API → http://localhost:${PORT}`);
@@ -774,4 +786,6 @@ server.listen(PORT, async () => {
   await seedSuperadmin();
   await runMigrations();
   await seedMaestro();
+  await limpiarSesiones();
+  setInterval(limpiarSesiones, 24 * 60 * 60 * 1000);
 });

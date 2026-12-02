@@ -45,7 +45,7 @@ Flujo completo en [flujos.md → Pago con Bold](flujos.md#pago-con-bold).
 | Asistente que arma pedidos a domicilio | `routes/domicilios.js` (`POST /api/domicilios/chat`) | `claude-haiku-4-5` | Menú del negocio y la conversación del cliente; no se guarda en el servidor |
 | Conclusiones de lectura en el atril | `routes/atril.js` (`POST /atril/api/docs/:id/conclusion`) | `claude-opus-5-5` | Texto de las páginas elegidas y los resaltados del usuario |
 
-La clave se lee de `ANTHROPIC_API_KEY` (la toma el SDK `@anthropic-ai/sdk` automáticamente). **No está en `.env.example`**: ver auditoría.
+La clave se lee de `ANTHROPIC_API_KEY` (la toma el SDK `@anthropic-ai/sdk` automáticamente).
 
 ## DAMACore (ERP/CRM propio)
 
@@ -82,11 +82,10 @@ Archivo `backend/.env` (no se sube a git). Plantilla: `backend/.env.example`.
 | `PUBLIC_URL` | sí | Dirección pública para enlaces en correos |
 | `UPLOADS_DIR` | no | Carpeta de fotos y comprobantes (`./uploads`) |
 | `ATRIL_DIR` | no | Carpeta de PDFs del atril |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | no | Correo (falta en `.env.example`) |
-| `ANTHROPIC_API_KEY` | no | Chat de domicilios y atril (falta en `.env.example`) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | no | Correo |
+| `ANTHROPIC_API_KEY` | no | Chat de domicilios y atril |
 | `BOLD_API_URL` | no | Cambiar la dirección de la API de Bold |
 | `DAMACORE_PANEL_LLAVE`, `DAMACORE_PANEL_URL` | para la consola | Consola única de DAMACore |
-| `ALLOWED_ORIGIN` | — | Está en `.env.example` pero **el código no la lee** (CORS está abierto a `*`) |
 
 ## Librerías del backend
 
