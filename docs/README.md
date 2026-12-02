@@ -10,7 +10,7 @@ y el super admin desde el que se administra toda la plataforma, incluidas las em
 |---|---|
 | [Arquitectura](#arquitectura) | Piezas del sistema y cómo se conectan (este documento) |
 | [Flujos](flujos.md) | Diagramas de los procesos principales: ingreso, venta, Bold, domicilios, citas, caja, despliegue |
-| [Base de datos](base-de-datos.md) | Las 77 tablas por área, con diagramas entidad-relación y todas las columnas |
+| [Base de datos](base-de-datos.md) | Las 78 tablas por área, con diagramas entidad-relación y todas las columnas |
 | [API](api.md) | Los 405 endpoints, quién puede llamarlos y en qué archivo están |
 | [Conectores](conectores.md) | Servicios externos (Bold, correo, IA, DAMACore), variables de entorno y librerías |
 | [Instalación y operación](instalacion.md) | Montarlo en el PC, actualizar producción, comandos útiles, respaldo |

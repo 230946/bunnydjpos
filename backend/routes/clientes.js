@@ -23,6 +23,35 @@ router.use(authMiddleware);
   try { await pool.query(`ALTER TABLE clientes ADD COLUMN tipo_documento VARCHAR(20) DEFAULT NULL`, [], { silent: true }); } catch {}
 })();
 
+// ── Facturación electrónica: registro de cada documento enviado a un
+// proveedor tecnológico (ej. NumRot) por venta. Todavía no se usa — queda
+// lista para cuando se conecte el envío real; guarda la respuesta cruda del
+// proveedor completa (respuesta_proveedor) por si se necesita algo no
+// contemplado en las columnas de arriba.
+;(async () => {
+  try {
+    await pool.query(`CREATE TABLE IF NOT EXISTS facturas_electronicas (
+      id                  VARCHAR(36)   PRIMARY KEY,
+      negocio_id          VARCHAR(36)   NOT NULL,
+      venta_id            VARCHAR(36)   NOT NULL,
+      proveedor           VARCHAR(30)   NOT NULL DEFAULT 'numrot',
+      estado              ENUM('pendiente','enviada','aceptada','rechazada','error') NOT NULL DEFAULT 'pendiente',
+      prefijo             VARCHAR(10)   DEFAULT NULL,
+      numero              VARCHAR(30)   DEFAULT NULL,
+      cufe                VARCHAR(120)  DEFAULT NULL,
+      xml_url             VARCHAR(500)  DEFAULT NULL,
+      pdf_url             VARCHAR(500)  DEFAULT NULL,
+      qr_data             TEXT          DEFAULT NULL,
+      error_mensaje       TEXT          DEFAULT NULL,
+      respuesta_proveedor JSON          DEFAULT NULL,
+      enviado_en          DATETIME      DEFAULT NULL,
+      creado              DATETIME      DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_fe_negocio (negocio_id),
+      INDEX idx_fe_venta (venta_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+  } catch (e) { console.error('facturas_electronicas DDL:', e.message); }
+})();
+
 // Buscar clientes (POS y admin)
 router.get('/clientes/buscar', async (req, res) => {
   try {

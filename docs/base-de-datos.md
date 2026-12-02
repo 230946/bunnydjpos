@@ -5,7 +5,7 @@
 > Para regenerarlo, ver [auditoria-2026-12.md](auditoria-2026-12.md#cómo-se-generó).
 
 - Motor: **MariaDB / MySQL** (`DB_TYPE=mysql`), zona horaria fija `-05:00` (ver `backend/db.js`).
-- **77 tablas**, 838 columnas, 51 llaves foráneas declaradas.
+- **78 tablas**, 853 columnas, 51 llaves foráneas declaradas.
 - Llaves primarias `VARCHAR(36)` con UUID generado en Node (`uuid.v4`).
 - **Multi-negocio:** casi todas las tablas tienen `negocio_id → negocios.id`. Para no saturar los diagramas, esa relación no se dibuja.
 - En los diagramas, línea continua = llave foránea declarada en la base; línea punteada = relación por nombre de columna que el código respeta pero la base no obliga.
@@ -350,6 +350,11 @@ erDiagram
     varchar negocio_id PK
     varchar nombre
   }
+  facturas_electronicas {
+    varchar id PK
+    varchar venta_id FK
+    enum estado
+  }
   fiados {
     varchar id PK
     varchar cliente_id FK
@@ -421,6 +426,7 @@ erDiagram
   ventas ||--o{ venta_items : "venta_id"
   inventario ||--o{ venta_items : "inventario_id"
   nomina_detalle ||..o{ comprobante_pago : "nomina_detalle_id"
+  ventas ||..o{ facturas_electronicas : "venta_id"
   clientes ||..o{ fiados : "cliente_id"
   mesas ||..o{ fiados : "mesa_id"
   ventas ||..o{ fiados : "venta_id"
@@ -526,6 +532,30 @@ Relaciones: `nomina_detalle_id` → `nomina_detalle` (implícita)
 | imprimir_logo | tinyint(1) | no |  | 1 |
 | imprimir_cocina | tinyint(1) | no |  | 1 |
 | actualizado | timestamp | no |  | current_timestamp() |
+
+### `facturas_electronicas` ⚠️
+
+> **Reservada para la facturación electrónica ante la DIAN (ERP con RADIAN y, a futuro, los POS). Aún no la usa ningún código.**
+
+| Columna | Tipo | Nulo | Llave | Por defecto |
+|---|---|---|---|---|
+| id | varchar(36) | no | PRI |  |
+| negocio_id | varchar(36) | no | MUL |  |
+| venta_id | varchar(36) | no | MUL |  |
+| proveedor | varchar(30) | no |  | 'numrot' |
+| estado | enum('pendiente','enviada','aceptada','rechazada','error') | no |  | 'pendiente' |
+| prefijo | varchar(10) | sí |  | NULL |
+| numero | varchar(30) | sí |  | NULL |
+| cufe | varchar(120) | sí |  | NULL |
+| xml_url | varchar(500) | sí |  | NULL |
+| pdf_url | varchar(500) | sí |  | NULL |
+| qr_data | text | sí |  | NULL |
+| error_mensaje | text | sí |  | NULL |
+| respuesta_proveedor | longtext | sí |  | NULL |
+| enviado_en | datetime | sí |  | NULL |
+| creado | datetime | sí |  | current_timestamp() |
+
+Relaciones: `venta_id` → `ventas` (implícita)
 
 ### `fiados`
 

@@ -11,7 +11,7 @@ Aprobada por el dueño del proyecto y hecha en la rama `limpieza/auditoria-2026-
 |---|---|
 | L1 Imágenes sin uso (35 archivos, 14,5 MB) | ✅ Borradas |
 | L2 `xlsx.full.min.js` | ✅ Borrada |
-| L3 Tablas `asistencia` y `facturas_electronicas` | ✅ Fuera del código y del esquema. En producción se borran solas al arrancar **solo si están vacías**; si tienen filas, el log lo avisa y se dejan |
+| L3 Tabla `asistencia` | ✅ Fuera del código y del esquema. En producción se borra sola al arrancar **solo si está vacía**; si tiene filas, el log lo avisa y se deja. `facturas_electronicas` **se conserva**: se usará para la facturación electrónica (ERP con RADIAN y, a futuro, los POS) |
 | L4 Scripts `migrate_*`, `fix_*`, `diag_*`, `test_pos.js` | ✅ Borrados (22 archivos) |
 | L5 Esquemas SQL reemplazados | ✅ Borrados (4) |
 | L6 Guías desactualizadas | ✅ Borradas y reemplazadas por [instalacion.md](instalacion.md) |
@@ -20,7 +20,7 @@ Aprobada por el dueño del proyecto y hecha en la rama `limpieza/auditoria-2026-
 | L9 Arreglos pequeños | Pendiente (no es borrado) |
 | L10 `djmpos-bold` | Pendiente: está fuera de este repositorio |
 
-Resultado: 77 tablas y 405 endpoints. Verificado arrancando el servidor contra una base con las tablas antiguas: las vacías se borraron, la que tenía datos se respetó,
+Resultado: 78 tablas y 405 endpoints. Verificado arrancando el servidor contra una base con las tablas antiguas: las vacías se borraron, la que tenía datos se respetó,
 `/api/health` responde y las rutas vigentes siguen activas. **Los riesgos R1 a R7 siguen abiertos.**
 
 ## Resumen (antes de la limpieza)
@@ -79,7 +79,7 @@ Riesgo: bajo.
 | Tabla | Evidencia | Acción |
 |---|---|---|
 | `asistencia` | Ninguna consulta la lee ni la escribe; la asistencia real está en `horarios` (`routes/usuarios.js:540`) | Quitarla de `schema_mariadb.sql` y de `limpiar_datos_transaccionales.sql`; borrarla en producción después de un respaldo |
-| `facturas_electronicas` | Se crea en `routes/clientes.js:33` y nada más la toca | Quitar el `CREATE TABLE`, salvo que esté reservada para la factura electrónica DIAN (**confirmar**) |
+| `facturas_electronicas` | Se crea en `routes/clientes.js:33` y nada más la toca | **Se conserva** (decisión del 2026-12-02): reservada para la facturación electrónica con RADIAN |
 
 Riesgo: bajo. Antes de borrarlas en producción, revisar que estén vacías.
 

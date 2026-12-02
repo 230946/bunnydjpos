@@ -730,10 +730,10 @@ async function runMigrations() {
   }
 
   // Tablas retiradas en la auditoría 2026-12 (docs/auditoria-2026-12.md): Moto Ratón
-  // (sin pantallas), asistencia (reemplazada por horarios) y facturas_electronicas
-  // (nunca se usó). Solo se borran si están vacías; si alguna tiene datos se deja
+  // (sin pantallas) y asistencia (reemplazada por horarios). facturas_electronicas
+  // se conserva para la facturación electrónica. Solo se borran si están vacías; si alguna tiene datos se deja
   // y se avisa, para que nadie pierda información sin revisarla antes.
-  for (const t of ['mr_viajes', 'mr_conductores', 'mr_pasajeros', 'asistencia', 'facturas_electronicas']) {
+  for (const t of ['mr_viajes', 'mr_conductores', 'mr_pasajeros', 'asistencia']) {
     try {
       const { rows } = await pool.query(
         `SELECT COUNT(*) AS n FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?`, [t]);
