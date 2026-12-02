@@ -23,6 +23,21 @@ Aprobada por el dueño del proyecto y hecha en la rama `limpieza/auditoria-2026-
 Resultado: 78 tablas y 405 endpoints. Verificado arrancando el servidor contra una base con las tablas antiguas: las vacías se borraron, la que tenía datos se respetó,
 `/api/health` responde y las rutas vigentes siguen activas. **Los riesgos R1 a R7 siguen abiertos.**
 
+## R0 · Subidas de archivos sin sesión — corregido (2026-12-02)
+
+Encontrado al revisar la documentación: `POST /api/negocios/:id/logo` y `POST /api/peluqueria/empleados/:id/foto` (`server.js`) **no pedían sesión**
+y aceptaban cualquier tipo de archivo conservando su extensión. Cualquiera podía cambiar el logo de cualquier negocio o la foto de cualquier
+empleado, o subir un `.html` que quedaba publicado en `/uploads/` del mismo dominio y podía robar la sesión (incluida la de super admin) de quien lo abriera.
+
+Corrección:
+- El logo exige sesión de super admin o de un administrador **de ese mismo negocio**; la foto de empleado, sesión del negocio dueño del empleado.
+- Esas dos y otras tres subidas que no filtraban el tipo (`routes/admin.js` foto de empleado, `routes/peluqueria.js` foto de producto, `routes/superadmin.js` logo)
+  aceptan solo JPG, PNG, WEBP o GIF, y la extensión del archivo guardado sale del tipo real, no del nombre.
+- `admin-peluqueria.html` ahora envía la sesión al subir la foto del empleado y avisa si falla.
+
+Probado: sin sesión → 401; administrador de otro negocio → 403; `.html` → 400; imagen válida del propio negocio → 200.
+**Pendiente en producción:** revisar si `uploads/` ya tiene archivos que no sean imágenes (ver la guía de despliegue de este arreglo).
+
 ## Resumen (antes de la limpieza)
 
 | | Cantidad |

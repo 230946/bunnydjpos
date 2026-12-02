@@ -17,11 +17,13 @@ const { enviarFactura } = require('../mailer');
 const multer = require('multer');
 const path = require('path');
 
+// Solo imágenes; la extensión sale del tipo real (lo subido se sirve desde /uploads)
+const EMP_FOTO_EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' };
 const empFotoStorage = multer.diskStorage({
   destination: process.env.UPLOADS_DIR || './uploads',
-  filename: (_, file, cb) => cb(null, 'empleado-' + uuid() + path.extname(file.originalname))
+  filename: (_, file, cb) => cb(null, 'empleado-' + uuid() + EMP_FOTO_EXT[file.mimetype])
 });
-const uploadEmpFoto = multer({ storage: empFotoStorage, limits: { fileSize: 5 * 1024 * 1024 } });
+const uploadEmpFoto = multer({ storage: empFotoStorage, limits: { fileSize: 5 * 1024 * 1024 }, fileFilter: (_, file, cb) => cb(null, !!EMP_FOTO_EXT[file.mimetype]) });
 
 const provCatalogoStorage = multer.diskStorage({
   destination: process.env.UPLOADS_DIR || './uploads',

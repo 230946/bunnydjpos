@@ -18,11 +18,13 @@ const { enviarAvisoClaveCambiada } = require('../mailer');
 const multer  = require('multer');
 const path    = require('path');
 
+// Solo imágenes; la extensión sale del tipo real (lo subido se sirve desde /uploads)
+const LOGO_EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' };
 const logoStorage = multer.diskStorage({
   destination: process.env.UPLOADS_DIR || './uploads',
-  filename: (_, file, cb) => cb(null, 'logo-' + uuid() + path.extname(file.originalname))
+  filename: (_, file, cb) => cb(null, 'logo-' + uuid() + LOGO_EXT[file.mimetype])
 });
-const uploadLogo = multer({ storage: logoStorage, limits: { fileSize: 5 * 1024 * 1024 } });
+const uploadLogo = multer({ storage: logoStorage, limits: { fileSize: 5 * 1024 * 1024 }, fileFilter: (_, file, cb) => cb(null, !!LOGO_EXT[file.mimetype]) });
 
 router.use(authMiddleware, superadminOnly);
 

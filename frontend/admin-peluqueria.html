@@ -2037,7 +2037,8 @@ async function guardarEmpleado(){
     if (fotoInput.files[0] && empId) {
       const fd = new FormData();
       fd.append('foto', fotoInput.files[0]);
-      await fetch(`${API}/peluqueria/empleados/${empId}/foto`, { method:'POST', body:fd });
+      const rf = await fetch(`${API}/peluqueria/empleados/${empId}/foto`, { method:'POST', headers:{ 'Authorization':'Bearer '+TOKEN }, body:fd });
+      if (!rf.ok) { let m='No se pudo subir la foto'; try{ m=(await rf.json()).error||m; }catch{} showToast(m); }
     }
     showToast(_editEmpId ? 'Empleado actualizado ✓' : 'Empleado creado ✓');
     cerrarModal('emp-modal');

@@ -18,6 +18,7 @@ const { v4: uuid } = require('uuid');
 const path       = require('path');
 const multer     = require('multer');
 const { pool, ph } = require('./db');
+const { authMiddleware, requireAdmin } = require('./middleware/auth');
 
 // ── Routers ──────────────────────────────────────────────────────
 const authRouter       = require('./routes/auth');
@@ -134,12 +135,16 @@ app.get('/vitrina', async (req, res) => {
   res.type('html').send(html.replace('<!--OG-->', og));
 });
 
-// ── Multer para logos ─────────────────────────────────────────────
+// ── Multer para logos y fotos ─────────────────────────────────────
+// Solo imágenes, y la extensión sale del tipo real (no del nombre que manda el
+// navegador): lo subido se sirve tal cual desde /uploads en el mismo dominio,
+// así que un .html subido aquí podría robar la sesión de quien lo abra.
+const IMG_EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' };
 const storage = multer.diskStorage({
   destination: process.env.UPLOADS_DIR || './uploads',
-  filename: (_, file, cb) => cb(null, uuid() + path.extname(file.originalname))
+  filename: (_, file, cb) => cb(null, uuid() + IMG_EXT[file.mimetype])
 });
-const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } });
+const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 }, fileFilter: (_, file, cb) => cb(null, !!IMG_EXT[file.mimetype]) });
 
 // ── WebSocket (cocina en tiempo real) ─────────────────────────────
 const wss = new WebSocketServer({ server });
@@ -320,9 +325,12 @@ app.get('/api/manifest/:app', async (req, res) => {
 });
 
 // ── Subir logo de negocio ─────────────────────────────────────────
-app.post('/api/negocios/:id/logo', upload.single('logo'), async (req, res) => {
+// Solo el super admin o un administrador de ese mismo negocio.
+app.post('/api/negocios/:id/logo', authMiddleware, requireAdmin, (req, res, next) =>
+  req.user.es_superadmin || req.user.negocio_id === req.params.id ? next() : res.status(403).json({ error: 'No puedes cambiar el logo de otro negocio' }),
+  upload.single('logo'), async (req, res) => {
   try {
-    if (!req.file) return res.status(400).json({ error: 'Archivo requerido' });
+    if (!req.file) return res.status(400).json({ error: 'Sube una imagen JPG, PNG, WEBP o GIF de hasta 5 MB' });
     const url = `/uploads/${req.file.filename}`;
     await pool.query(`UPDATE negocios SET logo_url=${ph(1)} WHERE id=${ph(2)}`, [url, req.params.id]);
     res.json({ url });
@@ -330,9 +338,17 @@ app.post('/api/negocios/:id/logo', upload.single('logo'), async (req, res) => {
 });
 
 // ── Subir foto de empleado peluquería ─────────────────────────────
-app.post('/api/peluqueria/empleados/:id/foto', upload.single('foto'), async (req, res) => {
+// Solo usuarios con sesión del negocio dueño del empleado (se valida antes de guardar el archivo).
+app.post('/api/peluqueria/empleados/:id/foto', authMiddleware, async (req, res, next) => {
   try {
-    if (!req.file) return res.status(400).json({ error: 'Archivo requerido' });
+    const { rows } = await pool.query(`SELECT negocio_id FROM pel_empleados WHERE id=${ph(1)} LIMIT 1`, [req.params.id]);
+    if (!rows[0]) return res.status(404).json({ error: 'Empleado no encontrado' });
+    if (!req.user.es_superadmin && rows[0].negocio_id !== req.user.negocio_id) return res.status(403).json({ error: 'Ese empleado es de otro negocio' });
+    next();
+  } catch (e) { res.status(500).json({ error: e.message }); }
+}, upload.single('foto'), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'Sube una imagen JPG, PNG, WEBP o GIF de hasta 5 MB' });
     const url = `/uploads/${req.file.filename}`;
     await pool.query(`UPDATE pel_empleados SET foto_url=${ph(1)} WHERE id=${ph(2)}`, [url, req.params.id]);
     res.json({ url });

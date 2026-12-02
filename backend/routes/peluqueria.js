@@ -14,11 +14,13 @@ const { authMiddleware, requirePermiso } = require('../middleware/auth');
 const multer = require('multer');
 const path = require('path');
 
+// Solo imágenes; la extensión sale del tipo real (lo subido se sirve desde /uploads)
+const _FOTO_PROD_EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' };
 const _uploadFotoStorage = multer.diskStorage({
   destination: process.env.UPLOADS_DIR || './uploads',
-  filename: (_, file, cb) => cb(null, uuid() + path.extname(file.originalname))
+  filename: (_, file, cb) => cb(null, uuid() + _FOTO_PROD_EXT[file.mimetype])
 });
-const uploadFotoProducto = multer({ storage: _uploadFotoStorage, limits: { fileSize: 5 * 1024 * 1024 } });
+const uploadFotoProducto = multer({ storage: _uploadFotoStorage, limits: { fileSize: 5 * 1024 * 1024 }, fileFilter: (_, file, cb) => cb(null, !!_FOTO_PROD_EXT[file.mimetype]) });
 
 // ── Ruta pública: portal del empleado (sin auth) ─────────────────
 router.get('/portal-empleado/:id', async (req, res) => {
