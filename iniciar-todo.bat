@@ -11,7 +11,7 @@ echo.
 set "ROOT=%~dp0"
 
 :: 1) MySQL/MariaDB - soporta tanto servicio de Windows como XAMPP
-echo [1/3] Verificando MySQL/MariaDB...
+echo [1/2] Verificando MySQL/MariaDB...
 netstat -ano | findstr ":3306" | findstr "LISTENING" >nul
 if %errorlevel%==0 (
     echo       Ya esta corriendo ^(puerto 3306^).
@@ -44,23 +44,12 @@ if %errorlevel%==0 (
 echo.
 
 :: 2) Backend principal BUNNYDJPOS - puerto 3001
-echo [2/3] Backend principal ^(puerto 3001^)...
+echo [2/2] Backend principal ^(puerto 3001^)...
 netstat -ano | findstr ":3001" | findstr "LISTENING" >nul
 if %errorlevel%==0 (
     echo       Ya estaba corriendo.
 ) else (
     start "BUNNYDJPOS - Backend (3001)" cmd /k "cd /d %ROOT%backend && node server.js"
-    echo       Lanzado en una ventana nueva.
-)
-echo.
-
-:: 3) Backend Control de Personal - puerto 3002
-echo [3/3] Backend Control de Personal ^(puerto 3002^)...
-netstat -ano | findstr ":3002" | findstr "LISTENING" >nul
-if %errorlevel%==0 (
-    echo       Ya estaba corriendo.
-) else (
-    start "Control Personal - Backend (3002)" cmd /k "cd /d %ROOT%control-personal\backend && node server.js"
     echo       Lanzado en una ventana nueva.
 )
 echo.
@@ -85,7 +74,6 @@ echo =======================================
 echo   Accesos directos:
 echo   Portal / Login    -^> http://localhost:3001/portal
 echo   Superadmin        -^> http://localhost:3001/superadmin
-echo   Control Personal  -^> http://localhost:3002
 echo =======================================
 echo.
 

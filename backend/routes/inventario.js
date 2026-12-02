@@ -13,7 +13,6 @@ const { v4: uuid } = require('uuid');
 const { pool, ph } = require('../db');
 const { authMiddleware, requirePermiso } = require('../middleware/auth');
 const multer = require('multer');
-const path   = require('path');
 const fs     = require('fs');
 const XLSX   = require('xlsx');
 
@@ -80,13 +79,6 @@ async function _sincronizarMenuItem(negocioId, invId, { nombre, categoria, preci
 // Multer en memoria para Excel
 const memStorage = multer.memoryStorage();
 const uploadExcel = multer({ storage: memStorage, limits: { fileSize: 10*1024*1024 } });
-
-// Multer para fotos de producto
-const diskStorage = multer.diskStorage({
-  destination: process.env.UPLOADS_DIR || './uploads',
-  filename: (_, file, cb) => cb(null, uuid() + path.extname(file.originalname))
-});
-const uploadFoto = multer({ storage: diskStorage, limits: { fileSize: 5*1024*1024 } });
 
 // ════════════════════════════════════════════════════════════════
 // INVENTARIO CRUD
@@ -237,17 +229,6 @@ router.delete('/:id', requirePermiso('inventario_borrar'), async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// Foto de producto
-router.post('/:id/foto', uploadFoto.single('foto'), async (req, res) => {
-  try {
-    if (!req.file) return res.status(400).json({ error: 'Archivo requerido' });
-    const url = `/uploads/${req.file.filename}`;
-    await pool.query(`UPDATE inventario SET foto_url=${ph(1)} WHERE id=${ph(2)} AND negocio_id=${ph(3)}`,
-      [url, req.params.id, nid(req)]);
-    res.json({ url });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
 // ════════════════════════════════════════════════════════════════
 // MOVIMIENTOS DE STOCK
 // ════════════════════════════════════════════════════════════════
@@ -280,18 +261,6 @@ router.post('/:id/movimiento', requirePermiso('inventario'), async (req, res) =>
     );
     req.app.locals.broadcast?.(nid(req), 'inventario_actualizado', { id: req.params.id });
     res.json({ ok: true, stock_despues });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-router.get('/:id/movimientos', async (req, res) => {
-  try {
-    const { rows } = await pool.query(`
-      SELECT im.*, u.nombre AS usuario_nombre
-      FROM inventario_movimientos im LEFT JOIN usuarios u ON u.id = im.usuario_id
-      WHERE im.inventario_id=${ph(1)} AND im.negocio_id=${ph(2)}
-      ORDER BY im.creado DESC LIMIT 100
-    `, [req.params.id, nid(req)]);
-    res.json(rows);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 

@@ -307,31 +307,6 @@ router.delete('/negocios/:id', async (req, res) => {
 // MÓDULOS POR NEGOCIO
 // ════════════════════════════════════════════════════════════════
 
-router.get('/negocios/:id/modulos', async (req, res) => {
-  try {
-    const { rows } = await pool.query(`
-      SELECT m.*, COALESCE(nm.activo, 0) AS habilitado, nm.activado_en
-      FROM modulos m
-      LEFT JOIN negocio_modulos nm ON nm.modulo_id = m.id AND nm.negocio_id = ?
-      ORDER BY m.orden
-    `, [req.params.id]);
-    res.json(rows);
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-router.post('/negocios/:id/modulos', async (req, res) => {
-  try {
-    const { modulo_id, activo } = req.body;
-    const activoInt = activo ? 1 : 0;
-    await pool.query(`
-      INSERT INTO negocio_modulos (negocio_id, modulo_id, activo)
-      VALUES (?,?,?)
-      ON DUPLICATE KEY UPDATE activo=?, activado_en=NOW()
-    `, [req.params.id, modulo_id, activoInt, activoInt]);
-    res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
 // ════════════════════════════════════════════════════════════════
 // CREAR ADMIN DE NEGOCIO (desde SuperAdmin)
 // ════════════════════════════════════════════════════════════════
@@ -361,42 +336,6 @@ router.post('/negocios/:id/crear-admin', async (req, res) => {
 // MÓDULOS CATÁLOGO
 // ════════════════════════════════════════════════════════════════
 
-router.get('/modulos', async (_, res) => {
-  try {
-    const { rows } = await pool.query('SELECT * FROM modulos ORDER BY orden');
-    res.json(rows);
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-router.post('/modulos', async (req, res) => {
-  try {
-    const { clave, nombre, descripcion, icono, orden } = req.body;
-    if (!clave || !nombre) return res.status(400).json({ error: 'clave y nombre requeridos' });
-    const id = uuid();
-    await pool.query(
-      `INSERT INTO modulos (id, clave, nombre, descripcion, icono, orden)
-       VALUES (${ph(1)},${ph(2)},${ph(3)},${ph(4)},${ph(5)},${ph(6)})`,
-      [id, clave, nombre, descripcion||null, icono||null, orden||0]
-    );
-    res.status(201).json({ id });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-router.put('/modulos/:id', async (req, res) => {
-  try {
-    const { clave, nombre, descripcion, icono, orden } = req.body;
-    if (!clave || !nombre) return res.status(400).json({ error: 'clave y nombre requeridos' });
-    await pool.query(
-      `UPDATE modulos SET clave=${ph(1)}, nombre=${ph(2)}, descripcion=${ph(3)}, icono=${ph(4)}, orden=${ph(5)} WHERE id=${ph(6)}`,
-      [clave, nombre, descripcion||null, icono||null, orden||0, req.params.id]
-    );
-    res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-router.delete('/modulos/:id', async (req, res) => {
-  try {
-    await pool.query(`DELETE FROM modulos WHERE id=${ph(1)}`, [req.params.id]);
-    res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
 // ════════════════════════════════════════════════════════════════
 // USUARIOS GLOBALES
 // ════════════════════════════════════════════════════════════════

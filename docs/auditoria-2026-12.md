@@ -1,10 +1,29 @@
 # Auditoría de DJPOS — diciembre de 2026
 
 Revisión del repositorio `bunnydjpos` en la rama `main` (commit `256596f`, 2026-12-01): estructura, base de datos, API,
-conectores y código sin uso. **Este informe no borra nada**: cada punto de limpieza tiene un código (L1, L2…) para aprobarlo
-o descartarlo; lo aprobado se elimina en una rama aparte con su pull request.
+conectores y código sin uso. Cada punto de limpieza tiene un código (L1, L2…).
 
-## Resumen
+## Estado de la limpieza (2026-12-02)
+
+Aprobada por el dueño del proyecto y hecha en la rama `limpieza/auditoria-2026-12`:
+
+| Punto | Estado |
+|---|---|
+| L1 Imágenes sin uso (35 archivos, 14,5 MB) | ✅ Borradas |
+| L2 `xlsx.full.min.js` | ✅ Borrada |
+| L3 Tablas `asistencia` y `facturas_electronicas` | ✅ Fuera del código y del esquema. En producción se borran solas al arrancar **solo si están vacías**; si tienen filas, el log lo avisa y se dejan |
+| L4 Scripts `migrate_*`, `fix_*`, `diag_*`, `test_pos.js` | ✅ Borrados (22 archivos) |
+| L5 Esquemas SQL reemplazados | ✅ Borrados (4) |
+| L6 Guías desactualizadas | ✅ Borradas y reemplazadas por [instalacion.md](instalacion.md) |
+| L7 Endpoints sin pantalla | ✅ Quitados los 19 sueltos y **Moto Ratón completo** (ruta, 18 endpoints, tablas `mr_*` con la misma regla de L3) |
+| L8 `control-personal/` | ✅ Borrado, con su arranque en `iniciar-todo.bat` y `detener-todo.bat` |
+| L9 Arreglos pequeños | Pendiente (no es borrado) |
+| L10 `djmpos-bold` | Pendiente: está fuera de este repositorio |
+
+Resultado: 77 tablas y 405 endpoints. Verificado arrancando el servidor contra una base con las tablas antiguas: las vacías se borraron, la que tenía datos se respetó,
+`/api/health` responde y las rutas vigentes siguen activas. **Los riesgos R1 a R7 siguen abiertos.**
+
+## Resumen (antes de la limpieza)
 
 | | Cantidad |
 |---|---|
@@ -15,7 +34,7 @@ o descartarlo; lo aprobado se elimina en una rama aparte con su pull request.
 | Tablas sin uso real | 3 |
 | Endpoints que ninguna pantalla llama | 37 (18 son de Moto Ratón, que no tiene pantalla en este repositorio) |
 | Archivos sobrantes | 35 imágenes (14,5 MB) + 1 librería + 24 scripts y esquemas antiguos + 1 proyecto aparte |
-| Riesgos que conviene corregir | 6 |
+| Riesgos que conviene corregir | 7 |
 
 ## Riesgos y errores encontrados
 
@@ -28,6 +47,7 @@ Ordenados de mayor a menor importancia. Ninguno está corregido todavía.
 | R3 | En **cada reinicio** el log muestra unos 13 «DB Error: Duplicate column», porque las migraciones de peluquería y horarios no revisan si la columna ya existe | `routes/peluqueria.js`, `routes/usuarios.js` | Ruido que esconde errores reales en `pm2 logs` | Usar la misma revisión de columna que `runMigrations` |
 | R4 | La tabla `sesiones` recibe una fila en cada ingreso y **nadie la lee ni la limpia** | `routes/auth.js:44` | Crece sin límite | Borrar filas vencidas a diario, o usarla para cerrar sesiones desde el super admin |
 | R5 | `.env.example` está incompleto: faltan `ANTHROPIC_API_KEY` y `SMTP_*`; trae `ALLOWED_ORIGIN`, que el código no lee (CORS está abierto a `*`) | `backend/.env.example`, `server.js:45` | Una instalación nueva queda sin correo ni IA sin saber por qué | Completar la plantilla; decidir si se restringe CORS a `PUBLIC_URL` |
+| R7 | El `DEPLOY_MANUAL.md` borrado mostraba como ejemplo un `JWT_SECRET` con forma de clave real (`bunnydjpos_secret_2026_…`). Sigue visible en el historial de git | historial de git | Si producción usa ese valor, cualquiera con acceso al repositorio puede fabricar sesiones válidas, incluso de super admin | Revisar `JWT_SECRET` en el `.env` del servidor; si coincide, cambiarlo por uno aleatorio largo (cierra todas las sesiones abiertas) |
 | R6 | `DEPLOY_MANUAL.md` tiene la IP antigua (`34.63.16.136`); `INSTALACION_COMPLETA.md` e `INSTALACION_FASE1.md` explican PostgreSQL y los esquemas viejos de 3 fases | raíz del repositorio | Quien siga esas guías instala mal | Reemplazarlas por [flujos.md → Despliegue](flujos.md#despliegue) y una guía de instalación nueva (ver L6) |
 
 Observaciones menores: el chat de domicilios usa `claude-haiku-4-5` (hay modelos más nuevos); Chart.js se carga en dos versiones (`@4` y `@4.4.0`);
@@ -35,7 +55,7 @@ el código conserva una rama para PostgreSQL (`DB_TYPE=pg`, dependencia `pg`) qu
 
 ## Propuesta de limpieza
 
-Marca cada punto como **Aprobado** o **Descartado**. Todo lo borrado queda en el historial de git y se puede recuperar.
+Detalle y evidencia de cada punto, tal como se propuso. Todo lo borrado queda en el historial de git y se puede recuperar.
 
 ### L1 · Imágenes sin uso (14,5 MB)
 

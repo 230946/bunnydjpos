@@ -10,13 +10,11 @@ y el super admin desde el que se administra toda la plataforma, incluidas las em
 |---|---|
 | [Arquitectura](#arquitectura) | Piezas del sistema y cómo se conectan (este documento) |
 | [Flujos](flujos.md) | Diagramas de los procesos principales: ingreso, venta, Bold, domicilios, citas, caja, despliegue |
-| [Base de datos](base-de-datos.md) | Las 82 tablas por área, con diagramas entidad-relación y todas las columnas |
-| [API](api.md) | Los 442 endpoints, quién puede llamarlos y en qué archivo están |
+| [Base de datos](base-de-datos.md) | Las 77 tablas por área, con diagramas entidad-relación y todas las columnas |
+| [API](api.md) | Los 405 endpoints, quién puede llamarlos y en qué archivo están |
 | [Conectores](conectores.md) | Servicios externos (Bold, correo, IA, DAMACore), variables de entorno y librerías |
-| [Auditoría 2026-12](auditoria-2026-12.md) | Hallazgos, código sin uso y plan de limpieza para aprobar |
-
-Las guías de instalación antiguas (`INSTALACION_*.md`, `DEPLOY_MANUAL.md`) quedan en la raíz mientras se aprueba la limpieza;
-la forma vigente de desplegar está en [Flujos → Despliegue](flujos.md#despliegue).
+| [Instalación y operación](instalacion.md) | Montarlo en el PC, actualizar producción, comandos útiles, respaldo |
+| [Auditoría 2026-12](auditoria-2026-12.md) | Hallazgos, limpieza realizada y riesgos pendientes |
 
 ## Ecosistema djmpos.com
 
@@ -77,7 +75,7 @@ flowchart LR
   subgraph Backend["backend/ (Express 4)"]
     S[server.js<br/>páginas · migraciones · WebSocket]
     MW[middleware/<br/>auth · cuentas · limites]
-    R[routes/*.js<br/>18 módulos de API]
+    R[routes/*.js<br/>17 módulos de API]
     M[mailer.js · totp.js]
   end
   P1 & P2 & P3 & P4 & P5 & P6 & P7 & P8 -- "fetch /api + JWT" --> S
@@ -93,7 +91,7 @@ flowchart LR
 | Servidor | `backend/server.js` | Sirve las páginas, monta las rutas, corre las migraciones al arrancar, publica el WebSocket. La tarea periódica de marcar citas no asistidas vive en `routes/peluqueria.js` (cada 5 minutos) |
 | Conexión a la base | `backend/db.js` | Pool `mysql2` con zona horaria `-05:00`, conversión de JSON y booleanos, `pool.transaction()` |
 | Autenticación | `backend/middleware/auth.js`, `routes/auth.js`, `totp.js` | JWT en `Authorization: Bearer`, permisos por rol (`requirePermiso`), super admin y usuario maestro, segundo factor TOTP con códigos de respaldo |
-| Límites | `backend/middleware/limites.js` | Límite de intentos por IP para ingreso, domiciliarios y Moto Ratón |
+| Límites | `backend/middleware/limites.js` | Límite de intentos por IP para ingreso y domiciliarios |
 | Cuentas protegidas | `backend/middleware/cuentas.js` | La clave y el 2FA de un administrador (super admin o rol con permiso `personal`) solo los cambia el usuario maestro, o el propio administrador sabiendo su clave actual |
 | Rutas | `backend/routes/*.js` | Un archivo por módulo; ver [API](api.md) |
 | Páginas | `frontend/*.html` | Cada pantalla es un HTML con su JavaScript dentro; utilidades compartidas en `frontend/js/` |

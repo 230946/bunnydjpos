@@ -1522,48 +1522,6 @@ router.post('/horarios-empleado', async (req, res) => {
 // COMISIONES CONFIG
 // ════════════════════════════════════════════════════════════════
 
-router.get('/comisiones-config/:empleadoId', async (req, res) => {
-  try {
-    const { rows } = await pool.query(
-      `SELECT cc.*, s.nombre AS servicio_nombre
-       FROM pel_comisiones_config cc
-       LEFT JOIN pel_servicios s ON s.id = cc.servicio_id
-       WHERE cc.negocio_id=? AND cc.empleado_id=?`,
-      [nid(req), req.params.empleadoId]
-    );
-    res.json(rows);
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-router.post('/comisiones-config', async (req, res) => {
-  try {
-    const { empleadoId, servicioId, pctComision } = req.body;
-    if (!empleadoId) return res.status(400).json({ error: 'empleadoId requerido' });
-    // Upsert: eliminar anterior si existe misma combinación
-    await pool.query(
-      `DELETE FROM pel_comisiones_config WHERE negocio_id=? AND empleado_id=? AND servicio_id<=>?`,
-      [nid(req), empleadoId, servicioId||null]
-    );
-    const id = uuid();
-    await pool.query(
-      `INSERT INTO pel_comisiones_config (id,negocio_id,empleado_id,servicio_id,pct_comision)
-       VALUES (?,?,?,?,?)`,
-      [id, nid(req), empleadoId, servicioId||null, pctComision||0]
-    );
-    res.status(201).json({ id });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-router.delete('/comisiones-config/:id', async (req, res) => {
-  try {
-    await pool.query(
-      `DELETE FROM pel_comisiones_config WHERE id=? AND negocio_id=?`,
-      [req.params.id, nid(req)]
-    );
-    res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
 // ════════════════════════════════════════════════════════════════
 // CLIENTES
 // ════════════════════════════════════════════════════════════════
@@ -1628,16 +1586,6 @@ router.put('/clientes/:id', async (req, res) => {
       `UPDATE pel_clientes SET nombre=?,apellido=?,telefono=?,email=?,fecha_nacimiento=?,notas=?
        WHERE id=? AND negocio_id=?`,
       [nombre, apellido||null, telefono||null, email||null, fechaNacimiento||null, notas||null, req.params.id, nid(req)]
-    );
-    res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-router.patch('/clientes/:id/toggle', async (req, res) => {
-  try {
-    await pool.query(
-      `UPDATE pel_clientes SET activo = NOT activo WHERE id=? AND negocio_id=?`,
-      [req.params.id, nid(req)]
     );
     res.json({ ok: true });
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -2178,19 +2126,6 @@ router.get('/ventas', async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-router.get('/ventas-empleado-hoy', async (req, res) => {
-  try {
-    const { rows } = await pool.query(
-      `SELECT empleado_id, SUM(total) AS total_ventas
-       FROM pel_ventas
-       WHERE negocio_id=? AND DATE(fecha)=CURDATE() AND empleado_id IS NOT NULL AND estado='completada'
-       GROUP BY empleado_id`,
-      [nid(req)]
-    );
-    res.json(rows);
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
 router.get('/ventas/:id', async (req, res) => {
   try {
     const { rows } = await pool.query(
@@ -2200,16 +2135,6 @@ router.get('/ventas/:id', async (req, res) => {
     const { rows: det } = await pool.query(`SELECT * FROM pel_venta_detalle WHERE venta_id=?`, [req.params.id]);
     const { rows: pags } = await pool.query(`SELECT * FROM pel_venta_pagos WHERE venta_id=?`, [req.params.id]);
     res.json({ ...rows[0], detalle: det, pagos: pags });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-router.patch('/ventas/:id/anular', async (req, res) => {
-  try {
-    await pool.query(
-      `UPDATE pel_ventas SET estado='anulada' WHERE id=? AND negocio_id=?`,
-      [req.params.id, nid(req)]
-    );
-    res.json({ ok: true });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -2281,35 +2206,6 @@ router.post('/cajas/cerrar', async (req, res) => {
       [req.user.id||req.user.sub||'', mFinalReal, mFinalCalc, diferencia, observaciones||null, caja.id]
     );
     res.json({ ok: true, mFinalCalc, mFinalReal, diferencia });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-router.post('/cajas/movimiento', async (req, res) => {
-  try {
-    const { tipo, concepto, monto } = req.body;
-    if (!tipo || !concepto || !monto) return res.status(400).json({ error: 'tipo, concepto y monto requeridos' });
-    const { rows: cajaRows } = await pool.query(
-      `SELECT id FROM pel_cajas WHERE negocio_id=? AND estado='abierta' ORDER BY fecha_apertura DESC LIMIT 1`,
-      [nid(req)]
-    );
-    if (!cajaRows.length) return res.status(400).json({ error: 'No hay caja abierta' });
-    const id = uuid();
-    await pool.query(
-      `INSERT INTO pel_movimientos_caja (id,negocio_id,caja_id,tipo,concepto,monto,usuario_id)
-       VALUES (?,?,?,?,?,?,?)`,
-      [id, nid(req), cajaRows[0].id, tipo, concepto, parseFloat(monto), req.user.id||req.user.sub||null]
-    );
-    res.status(201).json({ id });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-router.get('/cajas/historial', requirePermiso('pos_cobro'), async (req, res) => {
-  try {
-    const { rows } = await pool.query(
-      `SELECT * FROM pel_cajas WHERE negocio_id=? ORDER BY fecha_apertura DESC LIMIT 30`,
-      [nid(req)]
-    );
-    res.json(rows.map(r => ({ ...r, fecha_apertura: toISO(r.fecha_apertura), fecha_cierre: toISO(r.fecha_cierre) })));
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -2872,16 +2768,6 @@ router.post('/productos/:id/movimiento', async (req, res) => {
       [id, nid(req), req.params.id, tipo, cant, motivo||null, req.user.id||req.user.sub||null]
     );
     res.status(201).json({ id });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-router.get('/productos/:id/movimientos', async (req, res) => {
-  try {
-    const { rows } = await pool.query(
-      `SELECT * FROM pel_movimientos_inv WHERE negocio_id=? AND producto_id=? ORDER BY creado DESC LIMIT 50`,
-      [nid(req), req.params.id]
-    );
-    res.json(rows.map(r => ({ ...r, creado: toISO(r.creado) })));
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 

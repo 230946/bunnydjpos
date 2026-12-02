@@ -512,30 +512,6 @@ router.put('/menu/items/:id/favorito', async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// Ajuste manual de stock (entrada/salida)
-router.post('/menu/items/:id/ajustar-stock', requirePermiso(['pos_menu','personal']), async (req, res) => {
-  try {
-    const { tipo, cantidad, nota } = req.body;
-    if (!['entrada','salida'].includes(tipo)) return res.status(400).json({ error: 'tipo debe ser entrada o salida' });
-    const cant = Math.abs(+cantidad || 0);
-    if (cant <= 0) return res.status(400).json({ error: 'cantidad debe ser mayor a 0' });
-    const delta = tipo === 'entrada' ? cant : -cant;
-    const { rows } = await pool.query(
-      `SELECT stock FROM menu_items WHERE id=${ph(1)} AND negocio_id=${ph(2)}`,
-      [req.params.id, nid(req)]
-    );
-    if (!rows.length) return res.status(404).json({ error: 'Producto no encontrado' });
-    const stockActual = rows[0].stock ?? 0;
-    const nuevoStock = Math.max(0, stockActual + delta);
-    await pool.query(
-      `UPDATE menu_items SET stock=${ph(1)} WHERE id=${ph(2)} AND negocio_id=${ph(3)}`,
-      [nuevoStock, req.params.id, nid(req)]
-    );
-    req.app.locals.broadcast?.(nid(req), 'inventario_actualizado', { id: req.params.id });
-    res.json({ ok: true, stock_antes: stockActual, stock_despues: nuevoStock, tipo, cantidad: cant, nota });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
 // Subir foto de artículo de menú
 router.post('/menu/items/:id/foto', requirePermiso(['pos_menu','personal']), upload.single('foto'), async (req, res) => {
   try {

@@ -1,7 +1,7 @@
 -- ============================================================
 -- LIMPIEZA DE DATOS TRANSACCIONALES - BUNNYDJPOS
 -- ============================================================
--- Borra: ventas, cajas, gastos, asistencia, comandas
+-- Borra: ventas, cajas, gastos, comandas
 -- Conserva: usuarios, roles, menú, mesas, negocios, módulos
 --
 -- EJECUTAR EN: phpMyAdmin > pestaña SQL
@@ -13,7 +13,6 @@ TRUNCATE TABLE venta_items;       -- items de cada venta
 TRUNCATE TABLE ventas;            -- historial de ventas
 TRUNCATE TABLE cajas;             -- aperturas y cierres de caja
 TRUNCATE TABLE gastos;            -- registro de gastos
-TRUNCATE TABLE asistencia;        -- registros de entrada/salida
 TRUNCATE TABLE comandas;          -- órdenes de cocina/bar (quedarían huérfanas)
 TRUNCATE TABLE mesa_estado;       -- estado activo de mesas (quedarían bloqueadas)
 

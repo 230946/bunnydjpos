@@ -1,6 +1,6 @@
 # API de DJPOS
 
-> Inventario generado leyendo `backend/server.js` y `backend/routes/*.js` (442 endpoints).
+> Inventario generado leyendo `backend/server.js` y `backend/routes/*.js` (405 endpoints).
 > **Acceso** combina el middleware de la ruta con los `router.use(...)` que la preceden en su archivo.
 > «público» = no hay middleware: la ruta valida por su cuenta (token de un enlace, clave del negocio) o es abierta a propósito
 > (menú, reservas, webhook de Bold). «sesión» = cualquier usuario con sesión iniciada del negocio.
@@ -22,14 +22,13 @@
 | [Pagos Bold](#pagos-bold) | `/api/bold` | 7 |
 | [Clientes](#clientes) | `/api/admin` | 6 |
 | [Consola DAMACore (super admin)](#consola-damacore-super-admin) | `/api/superadmin/damacore` | 1 |
-| [Domicilios](#domicilios) | `/api/domicilios` | 28 |
-| [Inventario](#inventario) | `/api/inventario` | 13 |
-| [Moto Ratón](#moto-ratón) | `/api/motoraton` | 18 |
-| [Peluquería y spa](#peluquería-y-spa) | `/api/peluqueria` | 105 |
-| [Punto de venta (restaurante, bar, minimercado)](#punto-de-venta-restaurante-bar-minimercado) | `/api/pos` | 49 |
+| [Domicilios](#domicilios) | `/api/domicilios` | 27 |
+| [Inventario](#inventario) | `/api/inventario` | 11 |
+| [Peluquería y spa](#peluquería-y-spa) | `/api/peluqueria` | 96 |
+| [Punto de venta (restaurante, bar, minimercado)](#punto-de-venta-restaurante-bar-minimercado) | `/api/pos` | 48 |
 | [Público (sin sesión)](#público-sin-sesión) | `/api/publico` | 5 |
 | [Soporte técnico](#soporte-técnico) | `/api/soporte` | 46 |
-| [Super admin (plataforma)](#super-admin-plataforma) | `/api/superadmin` | 28 |
+| [Super admin (plataforma)](#super-admin-plataforma) | `/api/superadmin` | 22 |
 | [Fichaje de turno](#fichaje-de-turno) | `/api/turno` | 3 |
 | [Usuarios, personal y nómina](#usuarios-personal-y-nómina) | `/api/admin` | 27 |
 | [Vitrina pública](#vitrina-pública) | `/api/vitrina` | 1 |
@@ -40,39 +39,39 @@ Archivo: `backend/server.js`
 
 | Método | Ruta | Acceso | Línea |
 |---|---|---|---|
-| POST | `/api/webhooks/bold/:negocioId` | público | 48 |
-| GET | `/favicon.ico` | público | 53 |
-| GET | `/` | público | 70 |
-| GET | `/login` | público | 71 |
-| GET | `/restablecer` | público | 72 |
-| GET | `/pos` | público | 74 |
-| GET | `/minimercado` | público | 75 |
-| GET | `/peluqueria` | público | 76 |
-| GET | `/cocina` | público | 77 |
-| GET | `/menu` | público | 78 |
-| GET | `/cuenta` | público | 79 |
-| GET | `/atril` | público | 81 |
-| GET | `/domicilios` | público | 83 |
-| GET | `/domiciliario` | público | 84 |
-| GET | `/rider` | público | 85 |
-| GET | `/admin` | público | 87 |
-| GET | `/minimercado-admin` | público | 88 |
-| GET | `/peluqueria-admin` | público | 89 |
-| GET | `/soporte` | público | 90 |
-| GET | `/soporte-admin` | público | 91 |
-| GET | `/damacore-panel` | público | 93 |
-| GET | `/damacore-panel/` | público | 94 |
-| GET | `/superadmin` | público | 95 |
-| GET | `/portal` | público | 97 |
-| GET | `/portal-empleado` | público | 98 |
-| GET | `/turno` | público | 99 |
-| GET | `/reservas` | público | 100 |
-| GET | `/vitrina` | público | 104 |
-| GET | `/api/health` | público | 166 |
-| GET | `/api/negocio-pub/:id` | público | 192 |
-| GET | `/api/manifest/:app` | público | 287 |
-| POST | `/api/negocios/:id/logo` | público | 325 |
-| POST | `/api/peluqueria/empleados/:id/foto` | público | 335 |
+| POST | `/api/webhooks/bold/:negocioId` | público | 47 |
+| GET | `/favicon.ico` | público | 52 |
+| GET | `/` | público | 69 |
+| GET | `/login` | público | 70 |
+| GET | `/restablecer` | público | 71 |
+| GET | `/pos` | público | 73 |
+| GET | `/minimercado` | público | 74 |
+| GET | `/peluqueria` | público | 75 |
+| GET | `/cocina` | público | 76 |
+| GET | `/menu` | público | 77 |
+| GET | `/cuenta` | público | 78 |
+| GET | `/atril` | público | 80 |
+| GET | `/domicilios` | público | 82 |
+| GET | `/domiciliario` | público | 83 |
+| GET | `/rider` | público | 84 |
+| GET | `/admin` | público | 86 |
+| GET | `/minimercado-admin` | público | 87 |
+| GET | `/peluqueria-admin` | público | 88 |
+| GET | `/soporte` | público | 89 |
+| GET | `/soporte-admin` | público | 90 |
+| GET | `/damacore-panel` | público | 92 |
+| GET | `/damacore-panel/` | público | 93 |
+| GET | `/superadmin` | público | 94 |
+| GET | `/portal` | público | 96 |
+| GET | `/portal-empleado` | público | 97 |
+| GET | `/turno` | público | 98 |
+| GET | `/reservas` | público | 99 |
+| GET | `/vitrina` | público | 103 |
+| GET | `/api/health` | público | 165 |
+| GET | `/api/negocio-pub/:id` | público | 190 |
+| GET | `/api/manifest/:app` | público | 285 |
+| POST | `/api/negocios/:id/logo` | público | 323 |
+| POST | `/api/peluqueria/empleados/:id/foto` | público | 333 |
 
 ## Administración del negocio
 
@@ -187,12 +186,12 @@ Archivo: `backend/routes/clientes.js` · prefijo `/api/admin`
 
 | Método | Ruta | Acceso | Línea |
 |---|---|---|---|
-| GET | `/api/admin/clientes/buscar` | sesión | 56 |
-| GET | `/api/admin/clientes/:id` | sesión | 72 |
-| GET | `/api/admin/clientes` | permiso clientes | 85 |
-| POST | `/api/admin/clientes` | sesión | 96 |
-| PUT | `/api/admin/clientes/:id` | sesión | 112 |
-| DELETE | `/api/admin/clientes/:id` | sesión | 129 |
+| GET | `/api/admin/clientes/buscar` | sesión | 27 |
+| GET | `/api/admin/clientes/:id` | sesión | 43 |
+| GET | `/api/admin/clientes` | permiso clientes | 56 |
+| POST | `/api/admin/clientes` | sesión | 67 |
+| PUT | `/api/admin/clientes/:id` | sesión | 83 |
+| DELETE | `/api/admin/clientes/:id` | sesión | 100 |
 
 ## Consola DAMACore (super admin)
 
@@ -234,8 +233,7 @@ Archivo: `backend/routes/domicilios.js` · prefijo `/api/domicilios`
 | POST | `/api/domicilios/riders` | sesión | 1126 |
 | PUT | `/api/domicilios/riders/:id` | sesión | 1141 |
 | DELETE | `/api/domicilios/riders/:id` | sesión | 1154 |
-| GET | `/api/domicilios/link/:negocioId` ⚠️ | sesión | 1165 |
-| POST | `/api/domicilios/pedido/:id/calificar` | público | 1175 |
+| POST | `/api/domicilios/pedido/:id/calificar` | público | 1165 |
 
 ## Inventario
 
@@ -243,44 +241,17 @@ Archivo: `backend/routes/inventario.js` · prefijo `/api/inventario`
 
 | Método | Ruta | Acceso | Línea |
 |---|---|---|---|
-| GET | `/api/inventario/` | sesión | 95 |
-| GET | `/api/inventario/categorias` | sesión | 116 |
-| GET | `/api/inventario/next-codigo` | sesión | 126 |
-| GET | `/api/inventario/:id` | sesión | 142 |
-| POST | `/api/inventario/` | permiso inventario | 156 |
-| PUT | `/api/inventario/:id` | permiso inventario | 188 |
-| DELETE | `/api/inventario/:id` | permiso inventario_borrar | 231 |
-| POST | `/api/inventario/:id/foto` ⚠️ | sesión | 241 |
-| POST | `/api/inventario/:id/movimiento` | permiso inventario | 255 |
-| GET | `/api/inventario/:id/movimientos` ⚠️ | sesión | 286 |
-| GET | `/api/inventario/alertas/bajo-stock` | sesión | 299 |
-| GET | `/api/inventario/exportar/excel` | sesión | 313 |
-| POST | `/api/inventario/importar/excel` | permiso inventario | 343 |
-
-## Moto Ratón
-
-Archivo: `backend/routes/motoraton.js` · prefijo `/api/motoraton`
-
-| Método | Ruta | Acceso | Línea |
-|---|---|---|---|
-| POST | `/api/motoraton/pasajero/registro` ⚠️ | público | 135 |
-| POST | `/api/motoraton/conductor/registro` ⚠️ | público | 153 |
-| POST | `/api/motoraton/login` ⚠️ | público | 178 |
-| POST | `/api/motoraton/cotizar` ⚠️ | público | 196 |
-| POST | `/api/motoraton/viajes` ⚠️ | pasajero (Moto Ratón) | 214 |
-| GET | `/api/motoraton/pasajero/actual` ⚠️ | pasajero (Moto Ratón) | 258 |
-| GET | `/api/motoraton/pasajero/historial` ⚠️ | pasajero (Moto Ratón) | 272 |
-| GET | `/api/motoraton/viajes/:id` ⚠️ | público | 286 |
-| POST | `/api/motoraton/viajes/:id/cancelar` ⚠️ | público | 303 |
-| POST | `/api/motoraton/viajes/:id/calificar` ⚠️ | pasajero (Moto Ratón) | 334 |
-| GET | `/api/motoraton/conductor/perfil` ⚠️ | conductor (Moto Ratón) | 357 |
-| PUT | `/api/motoraton/conductor/en-linea` ⚠️ | conductor (Moto Ratón) | 360 |
-| POST | `/api/motoraton/conductor/ubicacion` ⚠️ | conductor (Moto Ratón) | 370 |
-| GET | `/api/motoraton/conductor/solicitudes` ⚠️ | conductor (Moto Ratón) | 385 |
-| GET | `/api/motoraton/conductor/actual` ⚠️ | conductor (Moto Ratón) | 407 |
-| POST | `/api/motoraton/viajes/:id/aceptar` ⚠️ | conductor (Moto Ratón) | 418 |
-| PUT | `/api/motoraton/viajes/:id/estado` ⚠️ | conductor (Moto Ratón) | 439 |
-| GET | `/api/motoraton/conductor/ganancias` ⚠️ | conductor (Moto Ratón) | 453 |
+| GET | `/api/inventario/` | sesión | 87 |
+| GET | `/api/inventario/categorias` | sesión | 108 |
+| GET | `/api/inventario/next-codigo` | sesión | 118 |
+| GET | `/api/inventario/:id` | sesión | 134 |
+| POST | `/api/inventario/` | permiso inventario | 148 |
+| PUT | `/api/inventario/:id` | permiso inventario | 180 |
+| DELETE | `/api/inventario/:id` | permiso inventario_borrar | 223 |
+| POST | `/api/inventario/:id/movimiento` | permiso inventario | 236 |
+| GET | `/api/inventario/alertas/bajo-stock` | sesión | 268 |
+| GET | `/api/inventario/exportar/excel` | sesión | 282 |
+| POST | `/api/inventario/importar/excel` | permiso inventario | 312 |
 
 ## Peluquería y spa
 
@@ -326,73 +297,64 @@ Archivo: `backend/routes/peluqueria.js` · prefijo `/api/peluqueria`
 | PATCH | `/api/peluqueria/empleados/:id/toggle` | sesión | 1473 |
 | GET | `/api/peluqueria/horarios-empleado/:empleadoId` | sesión | 1487 |
 | POST | `/api/peluqueria/horarios-empleado` | sesión | 1499 |
-| GET | `/api/peluqueria/comisiones-config/:empleadoId` ⚠️ | sesión | 1525 |
-| POST | `/api/peluqueria/comisiones-config` ⚠️ | sesión | 1538 |
-| DELETE | `/api/peluqueria/comisiones-config/:id` ⚠️ | sesión | 1557 |
-| GET | `/api/peluqueria/clientes` | sesión | 1571 |
-| GET | `/api/peluqueria/clientes/:id` | sesión | 1600 |
-| POST | `/api/peluqueria/clientes` | sesión | 1610 |
-| PUT | `/api/peluqueria/clientes/:id` | sesión | 1624 |
-| PATCH | `/api/peluqueria/clientes/:id/toggle` ⚠️ | sesión | 1636 |
-| GET | `/api/peluqueria/clientes/:id/historial` | sesión | 1647 |
-| GET | `/api/peluqueria/citas` | sesión | 1665 |
-| GET | `/api/peluqueria/citas/:id` | sesión | 1708 |
-| POST | `/api/peluqueria/citas` | sesión | 1722 |
-| PUT | `/api/peluqueria/citas/:id` | sesión | 1761 |
-| PATCH | `/api/peluqueria/citas/:id/empleado` | sesión | 1796 |
-| PATCH | `/api/peluqueria/citas/:id/cliente` | sesión | 1827 |
-| PATCH | `/api/peluqueria/citas/:id/estado` | sesión | 1857 |
-| PATCH | `/api/peluqueria/citas/:id/completar` | sesión | 1877 |
-| POST | `/api/peluqueria/ventas` | sesión | 2057 |
-| GET | `/api/peluqueria/ventas` | sesión | 2160 |
-| GET | `/api/peluqueria/ventas-empleado-hoy` ⚠️ | sesión | 2181 |
-| GET | `/api/peluqueria/ventas/:id` | sesión | 2194 |
-| PATCH | `/api/peluqueria/ventas/:id/anular` ⚠️ | sesión | 2206 |
-| GET | `/api/peluqueria/cajas/actual` | sesión | 2220 |
-| POST | `/api/peluqueria/cajas/abrir` | sesión | 2230 |
-| POST | `/api/peluqueria/cajas/cerrar` | sesión | 2248 |
-| POST | `/api/peluqueria/cajas/movimiento` ⚠️ | sesión | 2287 |
-| GET | `/api/peluqueria/cajas/historial` ⚠️ | permiso pos_cobro | 2306 |
-| GET | `/api/peluqueria/nomina` | sesión | 2433 |
-| POST | `/api/peluqueria/nomina/pagar` | sesión | 2442 |
-| GET | `/api/peluqueria/comisiones` | sesión | 2475 |
-| PATCH | `/api/peluqueria/comisiones/:id/pagar` | sesión | 2497 |
-| PATCH | `/api/peluqueria/comisiones/empleado/:empleadoId/pagar-todas` | sesión | 2508 |
-| POST | `/api/peluqueria/comisiones/recalcular` | sesión | 2520 |
-| GET | `/api/peluqueria/proveedores` | sesión | 2585 |
-| POST | `/api/peluqueria/proveedores` | sesión | 2594 |
-| PUT | `/api/peluqueria/proveedores/:id` | sesión | 2607 |
-| GET | `/api/peluqueria/pedidos-proveedor` | sesión | 2622 |
-| POST | `/api/peluqueria/pedidos-proveedor` | sesión | 2635 |
-| PUT | `/api/peluqueria/pedidos-proveedor/:id/estado` | sesión | 2649 |
-| GET | `/api/peluqueria/categorias-producto` | sesión | 2686 |
-| POST | `/api/peluqueria/categorias-producto` | sesión | 2695 |
-| PUT | `/api/peluqueria/categorias-producto/:id` | sesión | 2708 |
-| DELETE | `/api/peluqueria/categorias-producto/:id` | sesión | 2719 |
-| GET | `/api/peluqueria/productos` | sesión | 2754 |
-| GET | `/api/peluqueria/productos/next-sku` | sesión | 2773 |
-| PATCH | `/api/peluqueria/productos/:id/toggle-venta` | sesión | 2789 |
-| POST | `/api/peluqueria/productos` | sesión | 2799 |
-| PUT | `/api/peluqueria/productos/:id` | sesión | 2822 |
-| POST | `/api/peluqueria/productos/:id/foto` | sesión | 2836 |
-| PATCH | `/api/peluqueria/productos/:id/toggle` | sesión | 2848 |
-| POST | `/api/peluqueria/productos/:id/movimiento` | sesión | 2858 |
-| GET | `/api/peluqueria/productos/:id/movimientos` ⚠️ | sesión | 2878 |
-| GET | `/api/peluqueria/paquetes` | sesión | 2892 |
-| POST | `/api/peluqueria/paquetes` | sesión | 2914 |
-| PUT | `/api/peluqueria/paquetes/:id` | sesión | 2934 |
-| PATCH | `/api/peluqueria/paquetes/:id/toggle` | sesión | 2952 |
-| GET | `/api/peluqueria/clientes/:id/paquetes` | sesión | 2963 |
-| POST | `/api/peluqueria/clientes/:id/paquetes` | sesión | 2997 |
-| GET | `/api/peluqueria/dashboard` | permiso ADMIN_ACCESS_PERMS | 3035 |
-| GET | `/api/peluqueria/reportes/resumen` | sesión | 3104 |
-| GET | `/api/peluqueria/reportes/top-servicios` | sesión | 3177 |
-| GET | `/api/peluqueria/reportes/ventas-por-hora` | sesión | 3195 |
-| GET | `/api/peluqueria/reportes/servicios-por-empleado` | sesión | 3209 |
-| GET | `/api/peluqueria/caja` | permiso pos_cobro | 3237 |
-| GET | `/api/peluqueria/facturas` | sesión | 3305 |
-| GET | `/api/peluqueria/facturas/:id` | sesión | 3337 |
-| PATCH | `/api/peluqueria/facturas/:id/anular` | sesión | 3363 |
+| GET | `/api/peluqueria/clientes` | sesión | 1529 |
+| GET | `/api/peluqueria/clientes/:id` | sesión | 1558 |
+| POST | `/api/peluqueria/clientes` | sesión | 1568 |
+| PUT | `/api/peluqueria/clientes/:id` | sesión | 1582 |
+| GET | `/api/peluqueria/clientes/:id/historial` | sesión | 1595 |
+| GET | `/api/peluqueria/citas` | sesión | 1613 |
+| GET | `/api/peluqueria/citas/:id` | sesión | 1656 |
+| POST | `/api/peluqueria/citas` | sesión | 1670 |
+| PUT | `/api/peluqueria/citas/:id` | sesión | 1709 |
+| PATCH | `/api/peluqueria/citas/:id/empleado` | sesión | 1744 |
+| PATCH | `/api/peluqueria/citas/:id/cliente` | sesión | 1775 |
+| PATCH | `/api/peluqueria/citas/:id/estado` | sesión | 1805 |
+| PATCH | `/api/peluqueria/citas/:id/completar` | sesión | 1825 |
+| POST | `/api/peluqueria/ventas` | sesión | 2005 |
+| GET | `/api/peluqueria/ventas` | sesión | 2108 |
+| GET | `/api/peluqueria/ventas/:id` | sesión | 2129 |
+| GET | `/api/peluqueria/cajas/actual` | sesión | 2145 |
+| POST | `/api/peluqueria/cajas/abrir` | sesión | 2155 |
+| POST | `/api/peluqueria/cajas/cerrar` | sesión | 2173 |
+| GET | `/api/peluqueria/nomina` | sesión | 2329 |
+| POST | `/api/peluqueria/nomina/pagar` | sesión | 2338 |
+| GET | `/api/peluqueria/comisiones` | sesión | 2371 |
+| PATCH | `/api/peluqueria/comisiones/:id/pagar` | sesión | 2393 |
+| PATCH | `/api/peluqueria/comisiones/empleado/:empleadoId/pagar-todas` | sesión | 2404 |
+| POST | `/api/peluqueria/comisiones/recalcular` | sesión | 2416 |
+| GET | `/api/peluqueria/proveedores` | sesión | 2481 |
+| POST | `/api/peluqueria/proveedores` | sesión | 2490 |
+| PUT | `/api/peluqueria/proveedores/:id` | sesión | 2503 |
+| GET | `/api/peluqueria/pedidos-proveedor` | sesión | 2518 |
+| POST | `/api/peluqueria/pedidos-proveedor` | sesión | 2531 |
+| PUT | `/api/peluqueria/pedidos-proveedor/:id/estado` | sesión | 2545 |
+| GET | `/api/peluqueria/categorias-producto` | sesión | 2582 |
+| POST | `/api/peluqueria/categorias-producto` | sesión | 2591 |
+| PUT | `/api/peluqueria/categorias-producto/:id` | sesión | 2604 |
+| DELETE | `/api/peluqueria/categorias-producto/:id` | sesión | 2615 |
+| GET | `/api/peluqueria/productos` | sesión | 2650 |
+| GET | `/api/peluqueria/productos/next-sku` | sesión | 2669 |
+| PATCH | `/api/peluqueria/productos/:id/toggle-venta` | sesión | 2685 |
+| POST | `/api/peluqueria/productos` | sesión | 2695 |
+| PUT | `/api/peluqueria/productos/:id` | sesión | 2718 |
+| POST | `/api/peluqueria/productos/:id/foto` | sesión | 2732 |
+| PATCH | `/api/peluqueria/productos/:id/toggle` | sesión | 2744 |
+| POST | `/api/peluqueria/productos/:id/movimiento` | sesión | 2754 |
+| GET | `/api/peluqueria/paquetes` | sesión | 2778 |
+| POST | `/api/peluqueria/paquetes` | sesión | 2800 |
+| PUT | `/api/peluqueria/paquetes/:id` | sesión | 2820 |
+| PATCH | `/api/peluqueria/paquetes/:id/toggle` | sesión | 2838 |
+| GET | `/api/peluqueria/clientes/:id/paquetes` | sesión | 2849 |
+| POST | `/api/peluqueria/clientes/:id/paquetes` | sesión | 2883 |
+| GET | `/api/peluqueria/dashboard` | permiso ADMIN_ACCESS_PERMS | 2921 |
+| GET | `/api/peluqueria/reportes/resumen` | sesión | 2990 |
+| GET | `/api/peluqueria/reportes/top-servicios` | sesión | 3063 |
+| GET | `/api/peluqueria/reportes/ventas-por-hora` | sesión | 3081 |
+| GET | `/api/peluqueria/reportes/servicios-por-empleado` | sesión | 3095 |
+| GET | `/api/peluqueria/caja` | permiso pos_cobro | 3123 |
+| GET | `/api/peluqueria/facturas` | sesión | 3191 |
+| GET | `/api/peluqueria/facturas/:id` | sesión | 3223 |
+| PATCH | `/api/peluqueria/facturas/:id/anular` | sesión | 3249 |
 
 ## Punto de venta (restaurante, bar, minimercado)
 
@@ -418,37 +380,36 @@ Archivo: `backend/routes/pos.js` · prefijo `/api/pos`
 | POST | `/api/pos/menu/items` | permiso pos_menu o personal | 451 |
 | PUT | `/api/pos/menu/items/:id` | permiso pos_menu o personal | 473 |
 | PUT | `/api/pos/menu/items/:id/favorito` | sesión | 499 |
-| POST | `/api/pos/menu/items/:id/ajustar-stock` ⚠️ | permiso pos_menu o personal | 516 |
-| POST | `/api/pos/menu/items/:id/foto` | permiso pos_menu o personal | 540 |
-| DELETE | `/api/pos/menu/items/:id/foto` | permiso pos_menu o personal | 551 |
-| DELETE | `/api/pos/menu/items/:id` | permiso pos_menu o personal | 560 |
-| GET | `/api/pos/menu/items/:id/receta` | permiso pos_menu o personal | 573 |
-| POST | `/api/pos/menu/items/:id/receta` | permiso pos_menu o personal | 587 |
-| PUT | `/api/pos/menu/items/:id/receta/:rid` | permiso pos_menu o personal | 612 |
-| DELETE | `/api/pos/menu/items/:id/receta/:rid` | permiso pos_menu o personal | 624 |
-| GET | `/api/pos/comandas` | sesión | 638 |
-| POST | `/api/pos/comandas` | sesión | 654 |
-| PUT | `/api/pos/comandas/reducir` | sesión | 709 |
-| PUT | `/api/pos/comandas/:id/estado` | sesión | 746 |
-| PUT | `/api/pos/comandas/:id/descuento` | sesión | 763 |
-| PUT | `/api/pos/comandas/:id/pago-parcial` | sesión | 785 |
-| DELETE | `/api/pos/comandas/:id` | sesión | 886 |
-| PUT | `/api/pos/comandas/limpiar/todo` | sesión | 906 |
-| GET | `/api/pos/pedidos-cliente/pendientes` | sesión | 931 |
-| PUT | `/api/pos/pedidos-cliente/:id/aprobar` | sesión | 945 |
-| PUT | `/api/pos/pedidos-cliente/:id/rechazar` | sesión | 1013 |
-| POST | `/api/pos/ventas` | sesión | 1034 |
-| POST | `/api/pos/ventas/:id/evidencia` | sesión | 1212 |
-| POST | `/api/pos/fiados` | sesión | 1229 |
-| PUT | `/api/pos/fiados/:id/agregar-item` | sesión | 1313 |
-| GET | `/api/pos/fiados` | sesión | 1349 |
-| PUT | `/api/pos/fiados/:id/pagar` | sesión | 1361 |
-| DELETE | `/api/pos/fiados/:id` | sesión | 1465 |
-| GET | `/api/pos/clientes` | sesión | 1500 |
-| POST | `/api/pos/clientes` | sesión | 1512 |
-| PUT | `/api/pos/clientes/:id/notas` | sesión | 1534 |
-| GET | `/api/pos/ventas` | sesión | 1543 |
-| GET | `/api/pos/ventas/top-platos` | sesión | 1561 |
+| POST | `/api/pos/menu/items/:id/foto` | permiso pos_menu o personal | 516 |
+| DELETE | `/api/pos/menu/items/:id/foto` | permiso pos_menu o personal | 527 |
+| DELETE | `/api/pos/menu/items/:id` | permiso pos_menu o personal | 536 |
+| GET | `/api/pos/menu/items/:id/receta` | permiso pos_menu o personal | 549 |
+| POST | `/api/pos/menu/items/:id/receta` | permiso pos_menu o personal | 563 |
+| PUT | `/api/pos/menu/items/:id/receta/:rid` | permiso pos_menu o personal | 588 |
+| DELETE | `/api/pos/menu/items/:id/receta/:rid` | permiso pos_menu o personal | 600 |
+| GET | `/api/pos/comandas` | sesión | 614 |
+| POST | `/api/pos/comandas` | sesión | 630 |
+| PUT | `/api/pos/comandas/reducir` | sesión | 685 |
+| PUT | `/api/pos/comandas/:id/estado` | sesión | 722 |
+| PUT | `/api/pos/comandas/:id/descuento` | sesión | 739 |
+| PUT | `/api/pos/comandas/:id/pago-parcial` | sesión | 761 |
+| DELETE | `/api/pos/comandas/:id` | sesión | 862 |
+| PUT | `/api/pos/comandas/limpiar/todo` | sesión | 882 |
+| GET | `/api/pos/pedidos-cliente/pendientes` | sesión | 907 |
+| PUT | `/api/pos/pedidos-cliente/:id/aprobar` | sesión | 921 |
+| PUT | `/api/pos/pedidos-cliente/:id/rechazar` | sesión | 989 |
+| POST | `/api/pos/ventas` | sesión | 1010 |
+| POST | `/api/pos/ventas/:id/evidencia` | sesión | 1188 |
+| POST | `/api/pos/fiados` | sesión | 1205 |
+| PUT | `/api/pos/fiados/:id/agregar-item` | sesión | 1289 |
+| GET | `/api/pos/fiados` | sesión | 1325 |
+| PUT | `/api/pos/fiados/:id/pagar` | sesión | 1337 |
+| DELETE | `/api/pos/fiados/:id` | sesión | 1441 |
+| GET | `/api/pos/clientes` | sesión | 1476 |
+| POST | `/api/pos/clientes` | sesión | 1488 |
+| PUT | `/api/pos/clientes/:id/notas` | sesión | 1510 |
+| GET | `/api/pos/ventas` | sesión | 1519 |
+| GET | `/api/pos/ventas/top-platos` | sesión | 1537 |
 
 ## Público (sin sesión)
 
@@ -530,25 +491,19 @@ Archivo: `backend/routes/superadmin.js` · prefijo `/api/superadmin`
 | DELETE | `/api/superadmin/negocios/:id/ordena` | super admin | 245 |
 | GET | `/api/superadmin/negocios/:id/uso` | super admin | 250 |
 | DELETE | `/api/superadmin/negocios/:id` | super admin | 265 |
-| GET | `/api/superadmin/negocios/:id/modulos` ⚠️ | super admin | 310 |
-| POST | `/api/superadmin/negocios/:id/modulos` ⚠️ | super admin | 322 |
-| POST | `/api/superadmin/negocios/:id/crear-admin` | super admin | 339 |
-| GET | `/api/superadmin/modulos` ⚠️ | super admin | 364 |
-| POST | `/api/superadmin/modulos` ⚠️ | super admin | 370 |
-| PUT | `/api/superadmin/modulos/:id` ⚠️ | super admin | 383 |
-| DELETE | `/api/superadmin/modulos/:id` ⚠️ | super admin | 394 |
-| PUT | `/api/superadmin/usuarios/:id/password` | super admin, usuario maestro | 406 |
-| PUT | `/api/superadmin/usuarios/:id/2fa` | super admin, usuario maestro | 431 |
-| GET | `/api/superadmin/usuarios` | super admin | 444 |
-| GET | `/api/superadmin/reportes` | super admin | 462 |
-| GET | `/api/superadmin/series-mensuales` | super admin | 519 |
-| GET | `/api/superadmin/planes` | super admin | 574 |
-| PUT | `/api/superadmin/planes/:negocio_id` | super admin | 589 |
-| GET | `/api/superadmin/actividad` | super admin | 610 |
-| GET | `/api/superadmin/contratos` | super admin | 626 |
-| POST | `/api/superadmin/contratos` | super admin | 638 |
-| PUT | `/api/superadmin/contratos/:id` | super admin | 659 |
-| DELETE | `/api/superadmin/contratos/:id` | super admin | 675 |
+| POST | `/api/superadmin/negocios/:id/crear-admin` | super admin | 314 |
+| PUT | `/api/superadmin/usuarios/:id/password` | super admin, usuario maestro | 345 |
+| PUT | `/api/superadmin/usuarios/:id/2fa` | super admin, usuario maestro | 370 |
+| GET | `/api/superadmin/usuarios` | super admin | 383 |
+| GET | `/api/superadmin/reportes` | super admin | 401 |
+| GET | `/api/superadmin/series-mensuales` | super admin | 458 |
+| GET | `/api/superadmin/planes` | super admin | 513 |
+| PUT | `/api/superadmin/planes/:negocio_id` | super admin | 528 |
+| GET | `/api/superadmin/actividad` | super admin | 549 |
+| GET | `/api/superadmin/contratos` | super admin | 565 |
+| POST | `/api/superadmin/contratos` | super admin | 577 |
+| PUT | `/api/superadmin/contratos/:id` | super admin | 598 |
+| DELETE | `/api/superadmin/contratos/:id` | super admin | 614 |
 
 ## Fichaje de turno
 

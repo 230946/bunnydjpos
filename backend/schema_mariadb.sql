@@ -82,17 +82,6 @@ CREATE TABLE IF NOT EXISTS horarios (
   FOREIGN KEY (negocio_id) REFERENCES negocios(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS asistencia (
-  id            VARCHAR(36)   PRIMARY KEY,
-  usuario_id    VARCHAR(36)   NOT NULL,
-  negocio_id    VARCHAR(36)   NOT NULL,
-  entrada       TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  salida        TIMESTAMP     NULL DEFAULT NULL,
-  nota          VARCHAR(200),
-  FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
-  FOREIGN KEY (negocio_id) REFERENCES negocios(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE IF NOT EXISTS sesiones (
   id            VARCHAR(36)   PRIMARY KEY,
   usuario_id    VARCHAR(36)   NOT NULL,

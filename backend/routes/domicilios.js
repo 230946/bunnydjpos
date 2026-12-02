@@ -1161,16 +1161,6 @@ router.delete('/riders/:id', verifyToken, async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// GET /api/domicilios/link/:negocioId — genera link público de la tienda
-router.get('/link/:negocioId', verifyToken, async (req, res) => {
-  try {
-    const host = req.headers.host || 'localhost:3001';
-    const proto = req.headers['x-forwarded-proto'] || 'http';
-    const link = `${proto}://${host}/domicilios?n=${req.params.negocioId}`;
-    res.json({ link });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
 // POST /api/domicilios/pedido/:id/calificar — cliente califica el servicio (1-5 estrellas)
 router.post('/pedido/:id/calificar', async (req, res) => {
   try {

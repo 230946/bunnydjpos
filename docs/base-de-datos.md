@@ -5,7 +5,7 @@
 > Para regenerarlo, ver [auditoria-2026-12.md](auditoria-2026-12.md#cómo-se-generó).
 
 - Motor: **MariaDB / MySQL** (`DB_TYPE=mysql`), zona horaria fija `-05:00` (ver `backend/db.js`).
-- **82 tablas**, 909 columnas, 53 llaves foráneas declaradas.
+- **77 tablas**, 838 columnas, 51 llaves foráneas declaradas.
 - Llaves primarias `VARCHAR(36)` con UUID generado en Node (`uuid.v4`).
 - **Multi-negocio:** casi todas las tablas tienen `negocio_id → negocios.id`. Para no saturar los diagramas, esa relación no se dibuja.
 - En los diagramas, línea continua = llave foránea declarada en la base; línea punteada = relación por nombre de columna que el código respeta pero la base no obliga.
@@ -350,11 +350,6 @@ erDiagram
     varchar negocio_id PK
     varchar nombre
   }
-  facturas_electronicas {
-    varchar id PK
-    varchar venta_id FK
-    enum estado
-  }
   fiados {
     varchar id PK
     varchar cliente_id FK
@@ -426,7 +421,6 @@ erDiagram
   ventas ||--o{ venta_items : "venta_id"
   inventario ||--o{ venta_items : "inventario_id"
   nomina_detalle ||..o{ comprobante_pago : "nomina_detalle_id"
-  ventas ||..o{ facturas_electronicas : "venta_id"
   clientes ||..o{ fiados : "cliente_id"
   mesas ||..o{ fiados : "mesa_id"
   ventas ||..o{ fiados : "venta_id"
@@ -532,30 +526,6 @@ Relaciones: `nomina_detalle_id` → `nomina_detalle` (implícita)
 | imprimir_logo | tinyint(1) | no |  | 1 |
 | imprimir_cocina | tinyint(1) | no |  | 1 |
 | actualizado | timestamp | no |  | current_timestamp() |
-
-### `facturas_electronicas` ⚠️
-
-> **Se crea al arrancar pero ningún código la lee ni la escribe.**
-
-| Columna | Tipo | Nulo | Llave | Por defecto |
-|---|---|---|---|---|
-| id | varchar(36) | no | PRI |  |
-| negocio_id | varchar(36) | no | MUL |  |
-| venta_id | varchar(36) | no | MUL |  |
-| proveedor | varchar(30) | no |  | 'numrot' |
-| estado | enum('pendiente','enviada','aceptada','rechazada','error') | no |  | 'pendiente' |
-| prefijo | varchar(10) | sí |  | NULL |
-| numero | varchar(30) | sí |  | NULL |
-| cufe | varchar(120) | sí |  | NULL |
-| xml_url | varchar(500) | sí |  | NULL |
-| pdf_url | varchar(500) | sí |  | NULL |
-| qr_data | text | sí |  | NULL |
-| error_mensaje | text | sí |  | NULL |
-| respuesta_proveedor | longtext | sí |  | NULL |
-| enviado_en | datetime | sí |  | NULL |
-| creado | datetime | sí |  | current_timestamp() |
-
-Relaciones: `venta_id` → `ventas` (implícita)
 
 ### `fiados`
 
@@ -934,10 +904,6 @@ Relaciones: `proveedor_id` → `proveedores`, `usuario_id` → `usuarios`, `gast
 
 ```mermaid
 erDiagram
-  asistencia {
-    varchar id PK
-    varchar usuario_id FK
-  }
   empleados {
     varchar id PK
     varchar nombre
@@ -970,27 +936,11 @@ erDiagram
     varchar id PK
     varchar usuario_id FK
   }
-  usuarios ||--o{ asistencia : "usuario_id"
   usuarios ||..o{ horarios : "usuario_id"
   usuarios ||..o{ nomina_ajustes : "usuario_id"
   usuarios ||..o{ nomina_detalle : "usuario_id"
   contratos ||..o{ nomina_detalle : "contrato_id"
 ```
-
-### `asistencia` ⚠️
-
-> **No se usa: la asistencia real está en `horarios` (fichaje de turno).**
-
-| Columna | Tipo | Nulo | Llave | Por defecto |
-|---|---|---|---|---|
-| id | varchar(36) | no | PRI |  |
-| usuario_id | varchar(36) | no | MUL |  |
-| negocio_id | varchar(36) | no | MUL |  |
-| entrada | timestamp | no |  | current_timestamp() |
-| salida | timestamp | sí |  | NULL |
-| nota | varchar(200) | sí |  | NULL |
-
-Relaciones: `usuario_id` → `usuarios`
 
 ### `empleados`
 
@@ -1957,93 +1907,4 @@ Relaciones: `curso_id` → `sop_cursos` (implícita), `leccion_id` → `sop_lecc
 | csat_score | tinyint(4) | sí |  | NULL |
 | csat_comentario | varchar(500) | sí |  | NULL |
 | csat_en | datetime | sí |  | NULL |
-
-## Moto Ratón (transporte)
-
-```mermaid
-erDiagram
-  mr_conductores {
-    varchar id PK
-    varchar nombre
-  }
-  mr_pasajeros {
-    varchar id PK
-    varchar nombre
-  }
-  mr_viajes {
-    varchar id PK
-    varchar pasajero_id FK
-    varchar conductor_id FK
-    varchar estado
-  }
-  mr_pasajeros ||..o{ mr_viajes : "pasajero_id"
-  mr_conductores ||..o{ mr_viajes : "conductor_id"
-```
-
-### `mr_conductores`
-
-| Columna | Tipo | Nulo | Llave | Por defecto |
-|---|---|---|---|---|
-| id | varchar(36) | no | PRI |  |
-| nombre | varchar(100) | no |  |  |
-| documento | varchar(30) | no | UNI |  |
-| celular | varchar(30) | no | UNI |  |
-| pin_hash | varchar(100) | no |  |  |
-| token | varchar(80) | no | UNI |  |
-| placa | varchar(20) | no |  |  |
-| moto | varchar(60) | sí |  | NULL |
-| color_moto | varchar(40) | sí |  | NULL |
-| soat_vence | date | sí |  | NULL |
-| verificado | tinyint(1) | no |  | 0 |
-| en_linea | tinyint(1) | no | MUL | 0 |
-| lat | decimal(10,7) | sí |  | NULL |
-| lng | decimal(10,7) | sí |  | NULL |
-| gps_at | timestamp | sí |  | NULL |
-| calificacion_prom | decimal(3,2) | sí |  | NULL |
-| activo | tinyint(1) | no |  | 1 |
-| creado | timestamp | no |  | current_timestamp() |
-
-### `mr_pasajeros`
-
-| Columna | Tipo | Nulo | Llave | Por defecto |
-|---|---|---|---|---|
-| id | varchar(36) | no | PRI |  |
-| nombre | varchar(100) | no |  |  |
-| celular | varchar(30) | no | UNI |  |
-| pin_hash | varchar(100) | no |  |  |
-| token | varchar(80) | no | UNI |  |
-| activo | tinyint(1) | no |  | 1 |
-| creado | timestamp | no |  | current_timestamp() |
-
-### `mr_viajes`
-
-| Columna | Tipo | Nulo | Llave | Por defecto |
-|---|---|---|---|---|
-| id | varchar(36) | no | PRI |  |
-| pasajero_id | varchar(36) | no | MUL |  |
-| conductor_id | varchar(36) | sí | MUL | NULL |
-| servicio | varchar(20) | no |  | 'estandar' |
-| estado | varchar(20) | no | MUL | 'buscando' |
-| metodo_pago | varchar(20) | no |  | 'efectivo' |
-| origen_lat | decimal(10,7) | no |  |  |
-| origen_lng | decimal(10,7) | no |  |  |
-| origen_dir | varchar(255) | sí |  | NULL |
-| destino_lat | decimal(10,7) | no |  |  |
-| destino_lng | decimal(10,7) | no |  |  |
-| destino_dir | varchar(255) | sí |  | NULL |
-| distancia_km | decimal(6,1) | no |  | 0.0 |
-| minutos_est | int(11) | no |  | 0 |
-| tarifa | decimal(10,2) | no |  | 0.00 |
-| comision | decimal(10,2) | no |  | 0.00 |
-| calificacion | tinyint(4) | sí |  | NULL |
-| calificacion_nota | varchar(255) | sí |  | NULL |
-| cancelado_por | varchar(20) | sí |  | NULL |
-| creado | timestamp | no |  | current_timestamp() |
-| aceptado_en | timestamp | sí |  | NULL |
-| llego_en | timestamp | sí |  | NULL |
-| iniciado_en | timestamp | sí |  | NULL |
-| finalizado_en | timestamp | sí |  | NULL |
-| cancelado_en | timestamp | sí |  | NULL |
-
-Relaciones: `pasajero_id` → `mr_pasajeros` (implícita), `conductor_id` → `mr_conductores` (implícita)
 

@@ -86,7 +86,6 @@ Archivo `backend/.env` (no se sube a git). Plantilla: `backend/.env.example`.
 | `ANTHROPIC_API_KEY` | no | Chat de domicilios y atril (falta en `.env.example`) |
 | `BOLD_API_URL` | no | Cambiar la dirección de la API de Bold |
 | `DAMACORE_PANEL_LLAVE`, `DAMACORE_PANEL_URL` | para la consola | Consola única de DAMACore |
-| `MR_TARIFA_BASE`, `MR_TARIFA_KM`, `MR_TARIFA_MIN`, `MR_TARIFA_MINIMA`, `MR_RECARGO_EXPRESS`, `MR_COMISION_PCT`, `MR_AUTOVERIFICAR` | no | Tarifas de Moto Ratón |
 | `ALLOWED_ORIGIN` | — | Está en `.env.example` pero **el código no la lee** (CORS está abierto a `*`) |
 
 ## Librerías del backend
