@@ -9,7 +9,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="DJPOS es el sistema de punto de venta para peluquerías, restaurantes, bares y minimercados en Colombia. Agenda, caja, inventario y reportes en un solo lugar — cada negocio 100% independiente.">
+  <meta name="description" content="DJPOS es el sistema de punto de venta para peluquerías, restaurantes, bares y minimercados en Colombia. Caja cuadrada, inventario, fiados y reportes en un solo lugar. Tu primer mes es gratis y después solo pagas si vendes.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://djmpos.com/">
   <title>DJPOS — un sistema, cuatro negocios, cero descuadres</title>
@@ -57,6 +57,8 @@
   --indigo-tint:#E7EBF4;
   --bar:#7A4FB0;
   --bar-tint:#EFE7F7;
+  --coral:#C2453D;
+  --coral-tint:#FAE7E5;
   --shadow:0 1px 2px rgba(16,42,36,.06);
   --shadow-lg:0 18px 40px -14px rgba(16,42,36,.28);
   --r-s:10px;
@@ -87,6 +89,8 @@
     --indigo-tint:rgba(138,161,214,.14);
     --bar:#B394E0;
     --bar-tint:rgba(179,148,224,.14);
+    --coral:#F08A80;
+    --coral-tint:rgba(240,138,128,.14);
     --shadow:0 1px 2px rgba(0,0,0,.3);
     --shadow-lg:0 18px 40px -14px rgba(0,0,0,.55);
   }
@@ -100,6 +104,7 @@
   --paprika:#E2A15C; --paprika-tint:rgba(226,161,92,.14);
   --indigo:#8AA1D6; --indigo-tint:rgba(138,161,214,.14);
   --bar:#B394E0; --bar-tint:rgba(179,148,224,.14);
+  --coral:#F08A80; --coral-tint:rgba(240,138,128,.14);
   --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 18px 40px -14px rgba(0,0,0,.55);
 }
 :root[data-theme="light"]{
@@ -111,6 +116,7 @@
   --paprika:#B6702A; --paprika-tint:#F7ECDD;
   --indigo:#3C5A96; --indigo-tint:#E7EBF4;
   --bar:#7A4FB0; --bar-tint:#EFE7F7;
+  --coral:#C2453D; --coral-tint:#FAE7E5;
   --shadow:0 1px 2px rgba(16,42,36,.06); --shadow-lg:0 18px 40px -14px rgba(16,42,36,.28);
 }
 
@@ -349,7 +355,7 @@ p{margin:0}
 .video-el{display:block;width:100%;height:100%;object-fit:contain;background:#0A1B16}
 
 /* ── VERTICAL SHOWCASE (peluqueria/restaurante/minimercado) ── */
-.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-bottom:56px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-bottom:56px}
 .quick-card{
   text-align:left;text-decoration:none;display:block;
 }
@@ -359,12 +365,14 @@ p{margin:0}
 .quick-res .quick-ic{color:var(--paprika)}
 .quick-bar .quick-ic{color:var(--bar)}
 .quick-min .quick-ic{color:var(--indigo)}
+.quick-pla .quick-ic{color:var(--coral)}
 .quick-tit{font-family:'Work Sans Body';font-weight:700;font-size:1rem;color:var(--ink)}
 .quick-desc{font-size:.86rem;color:var(--ink-soft);margin-top:6px;line-height:1.5;max-width:32ch}
 .quick-pel:hover .quick-tit{color:var(--berry)}
 .quick-res:hover .quick-tit{color:var(--paprika)}
 .quick-bar:hover .quick-tit{color:var(--bar)}
 .quick-min:hover .quick-tit{color:var(--indigo)}
+.quick-pla:hover .quick-tit{color:var(--coral)}
 /* Esta regla debe ir DESPUÉS de las reglas base de arriba: al tener la
    misma especificidad (.quick-card, .quick-ic, .quick-desc), si el media
    query queda antes en el archivo, la regla base la pisa aunque la pantalla
@@ -394,6 +402,7 @@ p{margin:0}
 .vtag-res{background:var(--paprika-tint);color:var(--paprika)}
 .vtag-bar{background:var(--bar-tint);color:var(--bar)}
 .vtag-min{background:var(--indigo-tint);color:var(--indigo)}
+.vtag-pla{background:var(--coral-tint);color:var(--coral)}
 .vcard h3{font-size:clamp(1.5rem,2.6vw,1.95rem);margin-bottom:14px}
 .vcard .prose{color:var(--ink-soft);font-size:.99rem}
 .vfeat-list{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:11px}
@@ -415,6 +424,7 @@ p{margin:0}
 .vcard-res .vfeat-check{background:var(--paprika-tint);color:var(--paprika)}
 .vcard-bar .vfeat-check{background:var(--bar-tint);color:var(--bar)}
 .vcard-min .vfeat-check{background:var(--indigo-tint);color:var(--indigo)}
+.vcard-pla .vfeat-check{background:var(--coral-tint);color:var(--coral)}
 
 .vcard-visual{background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--r-l);padding:26px;box-shadow:var(--shadow)}
 .vv-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line-soft)}
@@ -443,6 +453,12 @@ p{margin:0}
 .res-table.free{color:var(--ink-soft)}
 .res-table.busy{background:var(--paprika-tint);color:var(--paprika);border-color:var(--paprika)}
 .res-table .n{font-size:.95rem}
+
+/* plaza local mock: directorio, reusa .pel-card */
+.pel-card.pla-dest{border-color:var(--coral);background:var(--coral-tint)}
+.pel-badge.pla-wa{background:var(--coral);color:#fff}
+.vcard-link{display:inline-flex;margin-top:22px;font-weight:700;font-size:.92rem;color:var(--coral);text-decoration:none}
+.vcard-link:hover{text-decoration:underline}
 
 /* minimercado mock: scan row */
 .min-scan{display:flex;align-items:center;gap:10px;border:1.5px dashed var(--indigo);border-radius:12px;padding:11px 13px;margin-bottom:14px;background:var(--indigo-tint)}
@@ -599,6 +615,105 @@ p{margin:0}
 .cta-band .btn-ghost:hover{border-color:#fff;color:#fff;background:rgba(255,255,255,.08)}
 @media (max-width:640px){.cta-band{padding:44px 26px}}
 
+/* ── OFERTA ──────────────────────────────────────── */
+.offer-banner{display:flex;gap:10px 16px;align-items:center;justify-content:center;flex-wrap:wrap;background:var(--lime-tint);border:1.5px solid var(--lime-bright);border-radius:var(--r-m);padding:16px 22px;margin:0 auto 36px;max-width:920px;font-size:.98rem;color:var(--ink);text-align:center}
+.offer-banner .btn{padding:10px 18px;font-size:.86rem}
+
+/* ── FUGAS DE PLATA ──────────────────────────────── */
+.fugas-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media (max-width:1000px){.fugas-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.fugas-grid{grid-template-columns:1fr}}
+.fuga{background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--r-m);padding:24px;display:flex;flex-direction:column;gap:10px}
+.fuga-ic{font-size:1.7rem;line-height:1}
+.fuga h3{font-size:1.18rem;line-height:1.25}
+.fuga-pain{color:var(--ink-soft);font-size:.91rem;line-height:1.55}
+.fuga-fix{margin-top:auto;font-size:.88rem;line-height:1.5;background:var(--forest-tint);color:var(--ink);border-radius:10px;padding:11px 13px}
+.fuga-fix b{color:var(--forest)}
+.fcalc{margin-top:22px;background:linear-gradient(155deg,#12352C,#0A1B16);color:#fff;border-radius:var(--r-l);padding:38px 42px;display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center}
+@media (max-width:860px){.fcalc{grid-template-columns:1fr;padding:32px 26px}}
+.fcalc h3{color:#fff;font-size:clamp(1.35rem,2.4vw,1.7rem);line-height:1.25}
+.fcalc p{color:rgba(255,255,255,.78);font-size:.93rem;margin-top:10px}
+.fcalc-dia{margin-top:22px;font-family:'Fraunces Disp';font-size:2rem;font-weight:700;color:var(--lime-bright)}
+.fcalc input[type=range]{width:100%;margin-top:10px;accent-color:var(--lime-bright)}
+.fcalc-out{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fcalc-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:var(--r-m);padding:20px}
+.fcalc-box small{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.7)}
+.fcalc-box b{display:block;margin-top:6px;font-family:'Fraunces Disp';font-size:clamp(1.4rem,2.6vw,1.9rem);color:#fff;font-variant-numeric:tabular-nums}
+.fcalc-box.big{border-color:var(--lime-bright)}
+.fcalc-box.big b{color:var(--lime-bright)}
+.fcalc-cta{grid-column:1/-1;margin-top:4px}
+.fcalc-cta .btn{width:100%;justify-content:center;background:var(--lime-bright);color:var(--lime-ink)}
+.fcalc-cta .btn:hover{background:#d4f75e}
+
+/* ── CLIENTES REALES ─────────────────────────────── */
+.clientes{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:920px;margin:0 auto}
+@media (max-width:700px){.clientes{grid-template-columns:1fr}}
+.cliente{display:flex;gap:16px;align-items:center;background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--r-m);padding:22px 24px}
+.cliente-ini{flex-shrink:0;width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:'Fraunces Disp';font-weight:700;font-size:1.2rem}
+.cliente-ini.res{background:var(--paprika-tint);color:var(--paprika)}
+.cliente-ini.bar{background:var(--bar-tint);color:var(--bar)}
+.cliente b{display:block;font-size:1.02rem;color:var(--ink)}
+.cliente span{display:block;font-size:.86rem;color:var(--ink-soft);margin-top:3px}
+
+/* ── CTA INTERMEDIO ──────────────────────────────── */
+.cta-mini{display:flex;justify-content:space-between;align-items:center;gap:18px 28px;flex-wrap:wrap;background:var(--lime-tint);border:1.5px solid var(--lime-bright);border-radius:var(--r-l);padding:30px 38px;margin-top:48px}
+.cta-mini h3{font-size:clamp(1.25rem,2.2vw,1.55rem);line-height:1.25}
+.cta-mini p{color:var(--ink-soft);font-size:.92rem;margin-top:6px}
+@media (max-width:640px){.cta-mini{padding:26px 22px}.cta-mini .btn{width:100%;justify-content:center}}
+
+/* ── COMPARACIÓN ─────────────────────────────────── */
+.cmp{max-width:1000px;margin:0 auto;border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;background:var(--paper-raised)}
+.cmp-row{display:grid;grid-template-columns:.8fr 1.2fr 1.2fr}
+.cmp-row>div{padding:15px 20px;border-top:1px solid var(--line-soft);font-size:.9rem;line-height:1.5}
+.cmp-row:first-child>div{border-top:none;font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;padding-top:18px;padding-bottom:18px}
+.cmp-k{font-weight:700;color:var(--ink)}
+.cmp-no{color:var(--ink-soft)}
+.cmp-no::before{content:'✕ ';color:#C2453D;font-weight:700}
+.cmp-si{background:var(--forest-tint);color:var(--ink)}
+.cmp-si::before{content:'✓ ';color:var(--forest);font-weight:800}
+.cmp-row:first-child .cmp-no::before,.cmp-row:first-child .cmp-si::before{content:none}
+.cmp-row:first-child .cmp-si{color:var(--forest)}
+@media (max-width:700px){
+  .cmp-row{grid-template-columns:1fr}
+  .cmp-row:first-child{display:none}
+  .cmp-row>div{border-top:none;padding:6px 18px}
+  .cmp-row .cmp-k{border-top:1px solid var(--line-soft);padding-top:16px}
+  .cmp-row .cmp-si{margin:0 12px 14px;border-radius:10px;padding:9px 12px}
+  .cmp-row:nth-child(2) .cmp-k{border-top:none}
+}
+
+/* ── PLATAFORMA EN TARJETAS ──────────────────────── */
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media (max-width:1000px){.pgrid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.pgrid{grid-template-columns:1fr}}
+.pitem{background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--r-m);padding:22px}
+.pitem-ic{font-size:1.45rem;line-height:1;margin-bottom:12px}
+.pitem b{display:block;font-size:1rem;color:var(--ink);margin-bottom:6px}
+.pitem p{color:var(--ink-soft);font-size:.88rem;line-height:1.55}
+
+/* ── PREGUNTAS FRECUENTES ────────────────────────── */
+.faq{max-width:860px;margin:0 auto}
+.faq details{border-bottom:1px solid var(--line);padding:6px 0}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 4px;font-weight:700;font-size:1.03rem;color:var(--ink)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';flex-shrink:0;color:var(--forest);font-size:1.5rem;font-weight:500;line-height:1}
+.faq details[open] summary::after{content:'−'}
+.faq details p{padding:0 4px 16px;color:var(--ink-soft);font-size:.96rem;line-height:1.65}
+
+/* ── BARRA FIJA EN CELULAR ───────────────────────── */
+.sticky-cta{display:none}
+@media (max-width:640px){
+  .sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--paper-raised);border-top:1px solid var(--line);
+    box-shadow:0 -10px 26px -14px rgba(0,0,0,.35);transform:translateY(110%);transition:transform .25s}
+  .sticky-cta.on{transform:none}
+  .sticky-cta span{font-size:.84rem;font-weight:600;color:var(--ink);line-height:1.3}
+  .sticky-cta .btn{padding:11px 18px;font-size:.86rem;flex-shrink:0}
+  body.sticky-on .wa-float{bottom:84px}
+  footer{padding-bottom:110px}
+}
+@media (prefers-reduced-motion: reduce){.sticky-cta{transition:none}}
+
 /* ── FOOTER ──────────────────────────────────────── */
 footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px}
 .foot-row{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
@@ -650,9 +765,9 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
 <body>
 <div class="topbar">
   <div class="topbar-row">
-    <span>📅 Agenda una demo gratis de 15 minutos con tu propio tipo de negocio</span>
+    <span>🎁 <b>Tu primer mes es gratis:</b> no pagas nada sobre lo que vendas en tu primer mes</span>
     <span class="topbar-sep">·</span>
-    <a href="https://wa.me/573228848989?text=Hola%2C%20quiero%20agendar%20una%20demo%20de%20DJPOS" target="_blank" rel="noopener">Escríbenos al 322 884 8989</a>
+    <a href="https://wa.me/573228848989?text=Hola%2C%20quiero%20empezar%20mi%20primer%20mes%20gratis%20en%20DJPOS" target="_blank" rel="noopener">Empieza hoy: 322 884 8989</a>
   </div>
 </div>
 
@@ -669,12 +784,12 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
       <a href="#vitrina">Vitrina</a>
       <a href="#verticales">Negocios</a>
       <a href="#plataforma">Plataforma</a>
-      <a href="#seguridad">Seguridad</a>
+      <a href="#preguntas">Preguntas</a>
       <a href="#nosotros">Nosotros</a>
     </nav>
     <div class="nav-actions">
       <a class="btn btn-ghost" href="/login"><span class="nav-login-full">Acceso corporativo</span><span class="nav-login-short">Ingresar</span></a>
-      <a class="btn btn-forest" href="#contacto">Agendar una demo</a>
+      <a class="btn btn-forest" href="https://wa.me/573228848989?text=Hola%2C%20quiero%20empezar%20mi%20primer%20mes%20gratis%20en%20DJPOS" target="_blank" rel="noopener">Primer mes gratis</a>
       <label for="nav-toggle" class="nav-toggle-btn" aria-label="Abrir menú">
         <svg viewBox="0 0 20 20" fill="none"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       </label>
@@ -691,17 +806,17 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
     <div>
       <a class="hero-nuevo" href="#tienda-en-linea">✨ Nuevo: Tienda en línea + ERP con IA <span aria-hidden="true">→</span></a>
       <div class="eyebrow">¿Te suena familiar?</div>
-      <h1>Cierras la caja y el número nunca cuadra. Otra vez.</h1>
-      <p class="hero-sub">Si manejas una peluquería, un restaurante, un bar o un minimercado, sabes lo que es no confiar del todo en tus números al final del día. DJPOS existe para que dejes de adivinar — cada negocio con su propia caja, controlada, sin sorpresas.</p>
+      <h1>La caja no cuadra otra vez. Y esa plata ya no vuelve.</h1>
+      <p class="hero-sub">Faltantes en la caja, fiados que nadie anotó, productos que desaparecen del inventario. En una peluquería, un restaurante, un bar o un minimercado, la plata se va de a poquito y sin que nadie lo note. Con DJPOS cada venta queda registrada, con quién la hizo y cómo se pagó, y cierras el día sabiendo exactamente cuánto ganaste.</p>
       <div class="hero-pills">
-        <span class="hero-pill hero-pill-forest">🎯 Software a la medida</span>
-        <span class="hero-pill hero-pill-lime">💳 Pago por uso</span>
+        <span class="hero-pill hero-pill-lime">🎁 Primer mes gratis</span>
+        <span class="hero-pill hero-pill-forest">💳 Solo pagas si vendes</span>
       </div>
       <div class="hero-ctas">
-        <a class="btn btn-forest btn-lg" href="#contacto">Ver una demo en vivo</a>
-        <a class="btn btn-ghost btn-lg" href="#simulador">¿Cuánto pagaría? ↓</a>
+        <a class="btn btn-forest btn-lg" href="https://wa.me/573228848989?text=Hola%2C%20quiero%20empezar%20mi%20primer%20mes%20gratis%20en%20DJPOS" target="_blank" rel="noopener" id="hero-cta">Empezar mi mes gratis</a>
+        <a class="btn btn-ghost btn-lg" href="#fugas">¿Cuánto estoy perdiendo? ↓</a>
       </div>
-      <div class="hero-note">Nada que descargar de tiendas · se instala como app en el celular, tablet o computador de tu negocio</div>
+      <div class="hero-note">Sin mensualidad fija · nada que descargar de tiendas · funciona en el celular, la tablet o el computador que ya tienes</div>
     </div>
     <div class="hero-visual">
       <div class="hero-badge-float hb1"><span class="hb-dot" style="background:var(--forest)"></span>Caja cuadrada al cierre</div>
@@ -724,6 +839,65 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
     </div>
   </div>
 </header>
+
+<section class="section shell" id="fugas">
+  <div class="section-head">
+    <div class="eyebrow">La plata que no ves</div>
+    <h2>¿Cuánta plata se te está yendo sin que te des cuenta?</h2>
+    <p>Ningún negocio pierde todo de golpe. Se pierde de a $10.000 o $20.000, todos los días, por los mismos cuatro huecos.</p>
+  </div>
+  <div class="fugas-grid">
+    <article class="fuga">
+      <div class="fuga-ic" aria-hidden="true">💸</div>
+      <h3>La caja que nunca cuadra</h3>
+      <p class="fuga-pain">Al cierre falta plata y nadie sabe en qué momento se fue ni quién cobró qué.</p>
+      <div class="fuga-fix"><b>Con DJPOS:</b> si la caja de ayer quedó sin cuadrar, no deja vender hasta cuadrarla. Cada venta queda con nombre, hora y forma de pago.</div>
+    </article>
+    <article class="fuga">
+      <div class="fuga-ic" aria-hidden="true">📒</div>
+      <h3>Los fiados de memoria</h3>
+      <p class="fuga-pain">"Después le pago." Nadie lo anotó, o la libreta se perdió, y esa plata no se cobra nunca.</p>
+      <div class="fuga-fix"><b>Con DJPOS:</b> cada fiado queda con su saldo por cliente, a la vista, hasta que lo paga.</div>
+    </article>
+    <article class="fuga">
+      <div class="fuga-ic" aria-hidden="true">📦</div>
+      <h3>El inventario que se evapora</h3>
+      <p class="fuga-pain">Compraste 48 cervezas, vendiste 30 y en la nevera hay 12. Las cuentas no dan y nadie sabe por qué.</p>
+      <div class="fuga-fix"><b>Con DJPOS:</b> cada venta descuenta el inventario en el momento y te avisa antes de que un producto se agote.</div>
+    </article>
+    <article class="fuga">
+      <div class="fuga-ic" aria-hidden="true">📱</div>
+      <h3>Los clientes que se cansan de esperar</h3>
+      <p class="fuga-pain">No contestaste el WhatsApp a tiempo y el cliente reservó o pidió en otro lado.</p>
+      <div class="fuga-fix"><b>Con DJPOS:</b> reservas en línea las 24 horas, pedidos por QR en la mesa y un asistente con IA que atiende por ti.</div>
+    </article>
+  </div>
+
+  <div class="fcalc" id="calc-fuga">
+    <div>
+      <h3>Haz la cuenta de tu negocio.</h3>
+      <p>¿Cuánto crees que se pierde al día entre faltantes, fiados sin cobrar y productos que no aparecen? Mueve la barra.</p>
+      <div class="fcalc-dia" id="fuga-dia">$20.000 al día</div>
+      <input type="range" id="fuga-range" min="5000" max="200000" step="5000" value="20000" aria-label="Plata que se pierde al día">
+    </div>
+    <div class="fcalc-out" aria-live="polite">
+      <div class="fcalc-box"><small>En un mes</small><b id="fuga-mes">$600.000</b></div>
+      <div class="fcalc-box big"><small>En un año</small><b id="fuga-ano">$7.300.000</b></div>
+      <div class="fcalc-cta"><a class="btn btn-lg" href="https://wa.me/573228848989?text=Hola%2C%20quiero%20dejar%20de%20perder%20plata%20en%20mi%20negocio.%20Quiero%20empezar%20mi%20primer%20mes%20gratis%20en%20DJPOS" target="_blank" rel="noopener" id="fuga-cta">Quiero cerrar ese hueco: primer mes gratis</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="section shell" id="clientes" style="padding-top:0">
+  <div class="section-head" style="margin-bottom:32px">
+    <div class="eyebrow">No es una promesa: ya está funcionando</div>
+    <h2>Negocios reales lo usan todos los días.</h2>
+  </div>
+  <div class="clientes">
+    <div class="cliente"><div class="cliente-ini res" aria-hidden="true">BB</div><div><b>Bunny Burger DJ</b><span>Restaurante · el negocio donde nació DJPOS: mesas, cocina y domicilios</span></div></div>
+    <div class="cliente"><div class="cliente-ini bar" aria-hidden="true">UN</div><div><b>La Última y Nos Vamos JD</b><span>Bar · comandas a la barra, cuentas abiertas y fiados</span></div></div>
+  </div>
+</section>
 
 <!-- Ordena ERP: tienda en línea + ERP con agente de IA (cada tienda en su subdominio, p. ej. maryvelas.djmpos.com) -->
 <section class="section shell" id="tienda-en-linea">
@@ -775,13 +949,17 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
     <h2 class="h2-oneline">Solo pagas por lo que vendes — nunca una cuota fija.</h2>
     <p>Nada de mensualidades ni contratos. Un porcentaje sobre tus ventas de cada mes, según las herramientas que necesites.</p>
   </div>
+  <div class="offer-banner">
+    <span>🎁 <b>Tu primer mes va por nuestra cuenta:</b> en cualquier plan, no pagas el porcentaje de lo que vendas el primer mes.</span>
+    <a class="btn btn-forest" href="https://wa.me/573228848989?text=Hola%2C%20quiero%20empezar%20mi%20primer%20mes%20gratis%20en%20DJPOS" target="_blank" rel="noopener">Empezar gratis</a>
+  </div>
   <div class="pricing-grid">
     <article class="price-card">
       <div class="price-ic"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="4" stroke="currentColor" stroke-width="1.6"/></svg></div>
       <h3>Básico</h3>
       <p class="price-desc">Para empezar a cobrar y controlar tu caja sin complicarte.</p>
       <div class="price-tag"><span class="price-num">5%</span><span class="price-unit">por venta mensual</span></div>
-      <a class="btn btn-ghost" href="#contacto">Agendar una demo</a>
+      <a class="btn btn-ghost" href="https://wa.me/573228848989?text=Hola%2C%20quiero%20empezar%20mi%20primer%20mes%20gratis%20en%20DJPOS%20con%20el%20plan%20B%C3%A1sico" target="_blank" rel="noopener">Empezar gratis</a>
       <ul class="price-feat">
         <li><span class="price-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>1 caja, con 1 administrador y 2 cajeros</li>
         <li><span class="price-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Ventas y cobro (efectivo, tarjeta, Nequi)</li>
@@ -795,7 +973,7 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
       <h3>Plus</h3>
       <p class="price-desc">Para un equipo completo con agenda, domicilios y reportes de verdad.</p>
       <div class="price-tag"><span class="price-num">7%</span><span class="price-unit">por venta mensual</span></div>
-      <a class="btn btn-forest" href="#contacto">Agendar una demo</a>
+      <a class="btn btn-forest" href="https://wa.me/573228848989?text=Hola%2C%20quiero%20empezar%20mi%20primer%20mes%20gratis%20en%20DJPOS%20con%20el%20plan%20Plus" target="_blank" rel="noopener">Empezar gratis</a>
       <ul class="price-feat">
         <li class="price-hl"><a href="#vitrina"><span class="price-hl-ic" aria-hidden="true">🪟</span><span><b>Vitrina publicitaria <em>✨ Nuevo</em></b><small>Tus productos y promociones en una página tipo anuncio, con link y QR para compartir.</small></span></a></li>
         <li><span class="price-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Todo lo de Básico</li>
@@ -810,7 +988,7 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
       <h3>Premium</h3>
       <p class="price-desc">Para negocios que quieren todo, incluido lo que aún no has pensado pedir.</p>
       <div class="price-tag"><span class="price-num">9%</span><span class="price-unit">por venta mensual</span></div>
-      <a class="btn btn-ghost" href="#contacto">Agendar una demo</a>
+      <a class="btn btn-ghost" href="https://wa.me/573228848989?text=Hola%2C%20quiero%20empezar%20mi%20primer%20mes%20gratis%20en%20DJPOS%20con%20el%20plan%20Premium" target="_blank" rel="noopener">Empezar gratis</a>
       <ul class="price-feat">
         <li class="price-hl"><a href="#vitrina"><span class="price-hl-ic" aria-hidden="true">🪟</span><span><b>Vitrina publicitaria <em>✨ Nuevo</em></b><small>Con los tres estilos y tu marca, para atraer clientes por WhatsApp y redes.</small></span></a></li>
         <li><span class="price-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Todo lo de Plus</li>
@@ -851,12 +1029,13 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
       <div class="sim-plan" id="sim-plan">Tu plan: Básico · 5%</div>
       <div class="sim-total"><span id="sim-total">$750.000</span> <small>al mes</small></div>
       <div class="sim-dia" id="sim-dia">Unos $25.000 por día</div>
+      <div class="sim-dia" style="font-weight:700;color:var(--forest)">🎁 Tu primer mes: $0</div>
       <div class="sim-bars" id="sim-bars"></div>
-      <a class="btn btn-forest btn-lg" id="sim-cta" href="#contacto" target="_blank" rel="noopener">Quiero este plan</a>
+      <a class="btn btn-forest btn-lg" id="sim-cta" href="https://wa.me/573228848989?text=Hola%2C%20quiero%20empezar%20mi%20primer%20mes%20gratis%20en%20DJPOS" target="_blank" rel="noopener">Empezar mi mes gratis</a>
       <div class="sim-nota">Valor de referencia: sin mensualidad fija ni contrato. Si no vendes, no pagas.</div>
     </div>
   </div>
-  <p class="price-fine">*Porcentajes de referencia — el plan final se ajusta según el volumen y las necesidades de tu negocio. Sin letra chiquita: te lo confirmamos antes de empezar.</p>
+  <p class="price-fine">*Porcentajes de referencia — el plan final se ajusta según el volumen y las necesidades de tu negocio. El mes gratis cubre el porcentaje sobre las ventas de tu primer mes de uso. Sin letra chiquita: te lo confirmamos antes de empezar.</p>
 </section>
 
 <section class="section shell" id="vitrina">
@@ -929,6 +1108,11 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
       <div class="quick-ic"><svg viewBox="0 0 20 20" fill="none"><path d="M3 4h2l1.6 9.2h9.2L17.5 7H6.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.2" cy="16.3" r="1.35" stroke="currentColor" stroke-width="1.6"/><circle cx="14" cy="16.3" r="1.35" stroke="currentColor" stroke-width="1.6"/></svg></div>
       <div class="quick-tit">Minimercado</div>
       <div class="quick-desc">Escanea, cobra y descuenta el inventario solo.</div>
+    </a>
+    <a class="quick-card quick-pla" href="#plaza-local">
+      <div class="quick-ic"><svg viewBox="0 0 20 20" fill="none"><path d="M3 8.5V17h14V8.5M2 8.5l1.6-5h12.8l1.6 5M8 17v-4.5h4V17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 8.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      <div class="quick-tit">Plaza Local</div>
+      <div class="quick-desc">El centro comercial digital de los negocios de tu municipio.</div>
     </a>
   </div>
 
@@ -1025,6 +1209,37 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
         <div class="min-row"><span>Gaseosa 1.5L <span class="qty">× 1</span></span><span class="amt">$5.800</span></div>
       </div>
     </article>
+
+    <article class="vcard vcard-pla" id="plaza-local">
+      <div>
+        <span class="vtag vtag-pla">Plaza Local</span>
+        <h3>El centro comercial digital de Girardot, Flandes, Ricaurte y Melgar</h3>
+        <div class="prose"><p>Un directorio donde la gente del municipio encuentra los negocios de la zona por categoría. Cada negocio arma su propia página en minutos — logo, fotos, redes, horario y menú — y recibe los pedidos directo en su WhatsApp. Ideal para quien todavía no necesita un POS, pero sí quiere vender por internet.</p></div>
+        <ul class="vfeat-list">
+          <li><span class="vfeat-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Página propia del negocio, creada por el mismo dueño</li>
+          <li><span class="vfeat-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Menú con precios y pedido directo por WhatsApp</li>
+          <li><span class="vfeat-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Panel del dueño: visitas, pedidos y productos más pedidos</li>
+          <li><span class="vfeat-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Código QR para pegar en el local y compartir</li>
+          <li><span class="vfeat-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>“Vida en el municipio”: noticias, eventos y planes de la zona</li>
+          <li class="vfeat-highlight"><span class="vfeat-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="vfeat-text">Plan Destacado para aparecer de primero, pagado con Bold</span><span class="vfeat-badge">✨ Nuevo</span></li>
+        </ul>
+        <a class="vcard-link" href="https://plaza.djmpos.com" target="_blank" rel="noopener">Visitar Plaza Local →</a>
+      </div>
+      <div class="vcard-visual">
+        <div class="vv-head"><span class="vv-tit">Comidas cerca de ti</span><span class="vv-sub">Girardot</span></div>
+        <div class="pel-card pla-dest"><div class="pel-info"><span class="pel-name">Pizzería La Esquina ★</span><span class="pel-svc">Destacado · domicilios · abierto hasta 10 p.m.</span></div><span class="pel-badge pla-wa">Pedir</span></div>
+        <div class="pel-card"><div class="pel-info"><span class="pel-name">Panadería El Trigal</span><span class="pel-svc">Panadería · Flandes</span></div><span class="pel-badge wait">Ver menú</span></div>
+        <div class="pel-card"><div class="pel-info"><span class="pel-name">Asadero Doña Rosa</span><span class="pel-svc">Comidas · Ricaurte</span></div><span class="pel-badge wait">Ver menú</span></div>
+      </div>
+    </article>
+  </div>
+
+  <div class="cta-mini">
+    <div>
+      <h3>¿Viste tu negocio aquí? Pruébalo un mes completo sin pagar nada.</h3>
+      <p>Te lo dejamos listo para tu tipo de negocio y empiezas a vender desde el primer día.</p>
+    </div>
+    <a class="btn btn-forest btn-lg" href="https://wa.me/573228848989?text=Hola%2C%20vi%20mi%20tipo%20de%20negocio%20en%20la%20p%C3%A1gina%20de%20DJPOS.%20Quiero%20empezar%20mi%20primer%20mes%20gratis" target="_blank" rel="noopener">Empezar mi mes gratis</a>
   </div>
 </section>
 
@@ -1034,6 +1249,7 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
     <span class="strip-item"><b>Mesas y cocina</b> para restaurantes</span>
     <span class="strip-item"><b>Comandas y fiados</b> para bares</span>
     <span class="strip-item"><b>Código de barras</b> para minimercados</span>
+    <span class="strip-item"><b>Plaza Local</b> para los negocios del municipio</span>
     <span class="strip-item"><b>Caja bloqueada</b> hasta cuadrar el día anterior</span>
     <span class="strip-item"><b>Reservas online</b> sin llamadas</span>
     <span class="strip-item"><b>Chat con IA</b> para pedidos de domicilio</span>
@@ -1049,6 +1265,7 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
     <span class="strip-item"><b>Mesas y cocina</b> para restaurantes</span>
     <span class="strip-item"><b>Comandas y fiados</b> para bares</span>
     <span class="strip-item"><b>Código de barras</b> para minimercados</span>
+    <span class="strip-item"><b>Plaza Local</b> para los negocios del municipio</span>
     <span class="strip-item"><b>Caja bloqueada</b> hasta cuadrar el día anterior</span>
     <span class="strip-item"><b>Reservas online</b> sin llamadas</span>
     <span class="strip-item"><b>Chat con IA</b> para pedidos de domicilio</span>
@@ -1086,15 +1303,39 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
   </div>
 </section>
 
+<section class="section shell" id="comparar">
+  <div class="section-head">
+    <div class="eyebrow">Haz la comparación</div>
+    <h2>El cuaderno y el Excel te están saliendo más caros de lo que crees.</h2>
+    <p>Parecen gratis, pero cada descuadre, cada fiado olvidado y cada producto que no aparece lo pagas tú.</p>
+  </div>
+  <div class="cmp">
+    <div class="cmp-row"><div></div><div class="cmp-no">Cuaderno y Excel</div><div class="cmp-si">DJPOS</div></div>
+    <div class="cmp-row"><div class="cmp-k">Cuadre de caja</div><div class="cmp-no">A mano, al final del día, cuando ya no hay cómo saber qué pasó</div><div class="cmp-si">No deja vender si la caja de ayer quedó sin cuadrar</div></div>
+    <div class="cmp-row"><div class="cmp-k">Quién vendió qué</div><div class="cmp-no">Nadie se acuerda</div><div class="cmp-si">Cada venta con usuario, hora y forma de pago</div></div>
+    <div class="cmp-row"><div class="cmp-k">Fiados</div><div class="cmp-no">En una libreta que se moja o se pierde</div><div class="cmp-si">Saldo por cliente, siempre a la vista</div></div>
+    <div class="cmp-row"><div class="cmp-k">Inventario</div><div class="cmp-no">Contar a mano cada semana</div><div class="cmp-si">Se descuenta solo en cada venta y avisa antes de agotarse</div></div>
+    <div class="cmp-row"><div class="cmp-k">Pagos por Nequi y transferencia</div><div class="cmp-no">Capturas perdidas en el WhatsApp</div><div class="cmp-si">Foto del comprobante guardada en cada cobro</div></div>
+    <div class="cmp-row"><div class="cmp-k">Reservas y pedidos</div><div class="cmp-no">Contestar mensajes uno por uno</div><div class="cmp-si">Link de reservas, QR en la mesa y chat con IA</div></div>
+    <div class="cmp-row"><div class="cmp-k">Tus números</div><div class="cmp-no">Sumar en Excel a fin de mes</div><div class="cmp-si">En tiempo real, desde tu celular, donde estés</div></div>
+  </div>
+</section>
+
 <section class="section shell" id="plataforma">
   <div class="section-head">
     <div class="eyebrow">La parte que no se ve, pero evita dolores de cabeza</div>
     <h2>Da igual la versión que elijas: por debajo, todas corren con el<br>mismo nivel de control.</h2>
     <p>Porque ninguna operación está completa sin responder tres preguntas: qué entró, qué salió y quién lo hizo.</p>
   </div>
-  <div class="prose prose-2col">
-    <p><b>Caja que no deja facturar descuadrada:</b> si queda una caja del día anterior sin cerrar, el sistema bloquea la venta hasta que se cuadre — nadie puede "seguir vendiendo" y arreglarlo después. <b>Reportes que entiende cualquiera:</b> ventas del día, productos que más rotan, quién vendió qué, sin exportar nada a Excel. <b>Portal para tu equipo:</b> cada empleado entra desde su celular a ver su horario, sus citas o sus comisiones, sin tener que preguntarte a ti.</p>
-    <p><b>Clientes que reservan o piden solos:</b> un link para reservar citas o un código QR para pedir en la mesa — menos llamadas, menos filas, menos errores al tomar el pedido. <b>Varios métodos de pago, incluso mezclados:</b> efectivo, tarjeta, Nequi o transferencia, y si el cliente paga con dos métodos a la vez, el sistema también lo cuadra. <b>Cobro con QR de Bold:</b> la caja muestra un QR por el valor exacto, el cliente paga con tarjeta, PSE o Nequi desde su celular y la venta se registra sola. <b>Comprobante de cada transferencia:</b> el cajero toma la foto o sube la captura del pago por Nequi o transferencia, y a fin de mes el administrador revisa esos cobros uno por uno contra el extracto. <b>En la nube, y se instala como app:</b> no se descarga nada de las tiendas — entras desde el navegador del celular, la tablet del mostrador o el computador de la oficina, y con un toque queda como app en la pantalla de inicio, con la sesión abierta todo el turno. En el celular, el inventario, las facturas y las listas se ven como tarjetas con botones grandes.</p>
+  <div class="pgrid">
+    <div class="pitem"><div class="pitem-ic" aria-hidden="true">🔒</div><b>Caja que no deja vender descuadrada</b><p>Si la caja de ayer quedó sin cerrar, el sistema bloquea la venta hasta cuadrarla. Nadie "lo arregla después".</p></div>
+    <div class="pitem"><div class="pitem-ic" aria-hidden="true">📊</div><b>Reportes que entiende cualquiera</b><p>Ventas del día, productos que más rotan y quién vendió qué, sin exportar nada a Excel.</p></div>
+    <div class="pitem"><div class="pitem-ic" aria-hidden="true">👥</div><b>Portal para tu equipo</b><p>Cada empleado ve desde su celular su horario, sus citas o sus comisiones, sin preguntarte a ti.</p></div>
+    <div class="pitem"><div class="pitem-ic" aria-hidden="true">🛎️</div><b>Clientes que reservan o piden solos</b><p>Un link para reservar o un QR para pedir en la mesa: menos llamadas, menos filas, menos errores.</p></div>
+    <div class="pitem"><div class="pitem-ic" aria-hidden="true">💳</div><b>Pagos mezclados que igual cuadran</b><p>Efectivo, tarjeta, Nequi o transferencia, y si el cliente paga con dos a la vez, también cuadra.</p></div>
+    <div class="pitem"><div class="pitem-ic" aria-hidden="true">📲</div><b>Cobro con QR de Bold</b><p>La caja muestra un QR por el valor exacto, el cliente paga desde su celular y la venta se registra sola.</p></div>
+    <div class="pitem"><div class="pitem-ic" aria-hidden="true">🧾</div><b>Comprobante de cada transferencia</b><p>El cajero sube la foto del pago, y a fin de mes revisas cada cobro contra el extracto.</p></div>
+    <div class="pitem"><div class="pitem-ic" aria-hidden="true">☁️</div><b>En la nube y como app</b><p>Sin descargar nada de tiendas: entras desde el navegador y con un toque queda como app en tu pantalla.</p></div>
   </div>
 </section>
 
@@ -1131,13 +1372,28 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
   </div>
 </section>
 
+<section class="section shell" id="preguntas">
+  <div class="section-head">
+    <div class="eyebrow">Antes de que lo preguntes</div>
+    <h2>Preguntas frecuentes.</h2>
+  </div>
+  <div class="faq">
+    <details><summary>¿Cuánto me cuesta empezar?</summary><p>Nada. El primer mes no pagas el porcentaje sobre tus ventas. Desde el segundo mes pagas un porcentaje de lo que vendes según tu plan (5%, 7% o 9%), sin mensualidad fija.</p></details>
+    <details><summary>¿Tengo que comprar equipos o instalar algo?</summary><p>No. DJPOS funciona en el navegador del celular, la tablet o el computador que ya tienes, y con un toque queda instalado como app en la pantalla de inicio.</p></details>
+    <details><summary>¿Y si un mes vendo poco?</summary><p>Pagas poco. Como es un porcentaje de tus ventas, el costo sube y baja con tu negocio. Si no vendes, no pagas.</p></details>
+    <details><summary>¿Sirve para mi tipo de negocio?</summary><p>Hay versiones hechas para peluquerías y centros de estética, restaurantes, bares y minimercados, y tu propia tienda en línea. Si tu negocio tiene algo distinto, lo ajustamos a tu medida.</p></details>
+    <details><summary>¿Mis datos están seguros?</summary><p>Cada negocio tiene su propia caja, su inventario y su equipo, sin mezclarse con nadie. Los administradores entran con contraseña y además con un código de 6 dígitos desde su celular, y cada empleado solo ve lo que le toca.</p></details>
+    <details><summary>¿Cómo empiezo?</summary><p>Escríbenos por WhatsApp. En 15 minutos te mostramos cómo quedaría tu negocio en DJPOS y arrancas con tu primer mes gratis.</p></details>
+  </div>
+</section>
+
 <section class="section shell" id="contacto">
   <div class="cta-band">
     <div class="cta-inner">
-      <h2>Muéstrame tu negocio y te muestro cómo quedaría en DJPOS.</h2>
-      <p>Una demo de 15 minutos con datos de ejemplo de tu propio tipo de negocio — sin compromiso, para que veas exactamente qué te resuelve y qué no.</p>
+      <h2>Empieza hoy. Tu primer mes va por nuestra cuenta.</h2>
+      <p>Cada día sin saber cuánto ganas de verdad es plata que se va. Escríbenos, te mostramos en 15 minutos cómo quedaría tu negocio en DJPOS y arrancas sin pagar nada el primer mes.</p>
       <div class="cta-actions">
-        <a class="btn btn-forest btn-lg" href="https://wa.me/573228848989?text=Hola%2C%20quiero%20ver%20una%20demo%20de%20DJPOS" target="_blank" rel="noopener" id="cta-whatsapp">Escribir por WhatsApp</a>
+        <a class="btn btn-forest btn-lg" href="https://wa.me/573228848989?text=Hola%2C%20quiero%20empezar%20mi%20primer%20mes%20gratis%20en%20DJPOS" target="_blank" rel="noopener" id="cta-whatsapp">Empezar mi mes gratis por WhatsApp</a>
         <a class="btn btn-ghost btn-lg" href="mailto:bunnyburgerdj@gmail.com?subject=Quiero%20ver%20una%20demo%20de%20DJPOS" id="cta-email">Escribir por correo</a>
       </div>
     </div>
@@ -1156,6 +1412,7 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
       <a href="#restaurante">Restaurante</a>
       <a href="#bar">Bar</a>
       <a href="#minimercado">Minimercado</a>
+      <a href="#plaza-local">Plaza Local</a>
     </div>
   </div>
   <div class="foot-fine">© 2026 DJPOS. Software de uso propietario. Todos los derechos reservados.</div>
@@ -1197,7 +1454,7 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
         +'<div class="sim-track"><div class="sim-fill" style="width:'+(c/tope*100)+'%"></div></div></div>';
     }).join('');
     chips.forEach(function(ch){ch.classList.toggle('on',+ch.dataset.v===v)});
-    var txt='Hola, usé el simulador de DJPOS: mi negocio vende unos '+cop(v)+' al mes y me serviría el plan '+plan.n+' ('+plan.p+'%). Quiero una demo.';
+    var txt='Hola, usé el simulador de DJPOS: mi negocio vende unos '+cop(v)+' al mes y me serviría el plan '+plan.n+' ('+plan.p+'%). Quiero empezar mi primer mes gratis.';
     $('sim-cta').href='https://wa.me/573228848989?text='+encodeURIComponent(txt);
   }
   function poner(v,desdeRango){
@@ -1229,5 +1486,37 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
 })();
 </script>
 <script src="/js/radio.js" defer></script>
+<div class="sticky-cta" id="sticky-cta" aria-hidden="true">
+  <span>🎁 Tu primer mes es gratis</span>
+  <a class="btn btn-forest" href="https://wa.me/573228848989?text=Hola%2C%20quiero%20empezar%20mi%20primer%20mes%20gratis%20en%20DJPOS" target="_blank" rel="noopener" tabindex="-1">Empezar gratis</a>
+</div>
+<script>
+// Calculadora de "la plata que no ves"
+(function(){
+  var r=document.getElementById('fuga-range'); if(!r) return;
+  var cop=function(n){return '$'+Math.round(n).toLocaleString('es-CO')};
+  function pintar(){
+    var d=+r.value;
+    document.getElementById('fuga-dia').textContent=cop(d)+' al día';
+    document.getElementById('fuga-mes').textContent=cop(d*30);
+    document.getElementById('fuga-ano').textContent=cop(d*365);
+  }
+  r.addEventListener('input',pintar); pintar();
+})();
+// Barra fija en celular: aparece al pasar la portada y se esconde en el cierre
+(function(){
+  var bar=document.getElementById('sticky-cta'), hero=document.querySelector('.hero'), fin=document.getElementById('contacto');
+  if(!bar||!hero||!('IntersectionObserver' in window)) return;
+  var heroVisible=true, finVisible=false;
+  function pintar(){
+    var on=!heroVisible&&!finVisible;
+    bar.classList.toggle('on',on); document.body.classList.toggle('sticky-on',on);
+    bar.setAttribute('aria-hidden',on?'false':'true');
+    bar.querySelector('a').tabIndex=on?0:-1;
+  }
+  new IntersectionObserver(function(e){heroVisible=e[0].isIntersecting;pintar()}).observe(hero);
+  if(fin) new IntersectionObserver(function(e){finVisible=e[0].isIntersecting;pintar()}).observe(fin);
+})();
+</script>
 </body>
 </html>
