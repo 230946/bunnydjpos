@@ -152,6 +152,20 @@ router.get('/servidor', async (_, res) => {
   catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+// Borrar una tabla que el código ya no usa (con respaldo en JSON). Hay que escribir su nombre.
+router.post('/servidor/tablas/:tabla/borrar', async (req, res) => {
+  try {
+    const tabla = req.params.tabla;
+    if (!/^[A-Za-z0-9_]{1,64}$/.test(tabla)) return res.status(400).json({ error: 'Nombre de tabla inválido' });
+    if ((req.body?.confirmar || '').trim() !== tabla)
+      return res.status(400).json({ error: 'El nombre escrito no coincide con el de la tabla' });
+    const r = await require('../monitor').borrarTablaSinUso(tabla);
+    logAct(null, null, req.user?.id, req.user?.nombre, 'tabla_borrada',
+      `${r.tabla}: ${r.filas} filas, respaldo en ${r.respaldo}`, req.ip);
+    res.json({ ok: true, ...r });
+  } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
+});
+
 // ── Tipos de negocio: apagar / prender ─────────────────────────
 router.get('/tipos', async (_, res) => {
   try {
@@ -607,9 +621,11 @@ router.get('/actividad', async (req, res) => {
 router.get('/contratos', async (_, res) => {
   try {
     const { rows } = await pool.query(`
-      SELECT c.*, n.nombre AS negocio_nombre, n.tipo AS negocio_tipo
+      SELECT c.*,
+        (SELECT n.nombre FROM negocios n WHERE n.id = c.negocio_id) AS negocio_nombre,
+        (SELECT n.tipo   FROM negocios n WHERE n.id = c.negocio_id) AS negocio_tipo
       FROM neg_contratos c
-      JOIN negocios n ON n.id = c.negocio_id
+      WHERE EXISTS (SELECT 1 FROM negocios n WHERE n.id = c.negocio_id)
       ORDER BY c.creado DESC
     `);
     res.json(rows);

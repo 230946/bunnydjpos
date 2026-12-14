@@ -562,9 +562,11 @@ tr:hover td{background:var(--bg2)}
         <div class="sv-charts" id="sv-bd-charts"></div>
         <div class="sv-tablas">
           <div class="table-wrap sv-ancha"><div class="table-header"><h3>Consultas corriendo ahora</h3></div><div id="sv-bd-curso"></div></div>
+          <div class="table-wrap sv-ancha"><div class="table-header"><h3>Últimas consultas lentas</h3><span style="font-size:11px;color:var(--text2)">de 500 ms o más · las de justo después de un deploy suelen ser del arranque</span></div><div id="sv-bd-ultlentas"></div></div>
           <div class="table-wrap sv-ancha"><div class="table-header"><h3>Consultas más lentas</h3><span style="font-size:11px;color:var(--text2)">promedio por consulta · medido por la app desde que arrancó</span></div><div id="sv-bd-lentas"></div></div>
           <div class="table-wrap sv-ancha"><div class="table-header"><h3>Consultas que más tiempo suman</h3><span style="font-size:11px;color:var(--text2)">veces × duración: las que más conviene optimizar</span></div><div id="sv-bd-costosas"></div></div>
           <div class="table-wrap sv-ancha"><div class="table-header"><h3>Según MySQL</h3><span style="font-size:11px;color:var(--text2)">performance_schema · filas revisadas y uso de índices</span></div><div id="sv-bd-mysql"></div></div>
+          <div class="table-wrap sv-ancha"><div class="table-header"><h3>Tablas que el código ya no usa</h3><span style="font-size:11px;color:var(--text2)">el código publicado no las menciona · ojo: pueden ser de un módulo que aún no publicas · al borrar se guarda un respaldo</span></div><div id="sv-bd-sinuso"></div></div>
           <div class="table-wrap sv-ancha"><div class="table-header"><h3>Tablas más pesadas</h3><span style="font-size:11px;color:var(--text2)" id="sv-bd-total"></span></div><div id="sv-tablas"></div></div>
         </div>
       </div>
@@ -1066,7 +1068,10 @@ function pintarServidor(d){
   const cargaPct = s.carga[0] / s.cpus * 100;
   document.getElementById('sv-tiles').innerHTML = [
     _svTile('CPU', s.cpu==null?'—':_svNum(s.cpu,1)+' %', `Carga ${s.carga.map(x=>_svNum(x,2)).join(' · ')} (1 · 5 · 15 min)`, s.cpu, _svNivel(Math.max(s.cpu??0, cargaPct), 70, 90)),
-    _svTile('Memoria', _svNum(memPct,1)+' %', `${_svBytes(memUsada)} de ${_svBytes(s.mem_total)}`, memPct, _svNivel(memPct, 80, 92)),
+    _svTile('Memoria', _svNum(memPct,1)+' %', `${_svBytes(memUsada)} ocupada por programas de ${_svBytes(s.mem_total)}`
+      + (s.mem_cache!=null ? ` · ${_svBytes(s.mem_cache)} en caché (se libera sola)` : '')
+      + (s.swap_total ? ` · swap ${_svBytes(s.swap_usado)} de ${_svBytes(s.swap_total)}` : s.swap_total===0 ? ' · sin swap' : ''),
+      memPct, _svNivel(memPct, 80, 92)),
     disco ? _svTile('Disco', _svNum(discoPct,1)+' %', `${_svBytes(disco.libre)} libres de ${_svBytes(disco.total)}`, discoPct, _svNivel(discoPct, 80, 90))
           : _svTile('Disco', '—', 'No disponible en esta versión de Node', null, null),
     _svTile('Aplicación (Node)', _svBytes(nd.rss), `Retraso interno ${nd.loop_p99==null?'—':_svNum(nd.loop_p99,1)+' ms'} · activa hace ${_svDur(nd.desde_s)}`, null, _svNivel(nd.loop_p99, 100, 500)),
@@ -1119,6 +1124,16 @@ function _svSqlTabla(lista, vacio, cols){
   return `<table><thead><tr><th>Consulta</th>${cols.map(c=>`<th class="n">${c[0]}</th>`).join('')}</tr></thead><tbody>${
     lista.map(x => `<tr><td class="sv-sql">${_svE(x.sql)}</td>${cols.map(c=>`<td class="n">${c[1](x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
+async function borrarTablaSinUso(tabla, filas){
+  const escrito = prompt(`Vas a BORRAR la tabla «${tabla}» (${filas} filas aprox.).\n\nEl código publicado no la usa, pero puede ser de un módulo que todavía no has publicado (por ejemplo hotel o tienda): si es así, NO la borres.\n\nAntes se guarda una copia de su estructura y sus filas en el servidor (backend/respaldos/tablas). Para confirmar, escribe el nombre de la tabla:`);
+  if (escrito == null) return;
+  if (escrito.trim() !== tabla) { alert('El nombre no coincide. No se borró nada.'); return; }
+  try {
+    const r = await api(`/superadmin/servidor/tablas/${encodeURIComponent(tabla)}/borrar`, { method:'POST', body: JSON.stringify({ confirmar: escrito.trim() }) });
+    alert(`Tabla «${r.tabla}» borrada (${r.filas} filas).\nRespaldo: ${r.respaldo}`);
+    cargarServidor();
+  } catch(e) { alert(e.message); }
+}
 function pintarBd(d){
   const bd = d.bd || {}, a = bd.ahora || {}, tt = bd.total || {}, app = bd.app || {};
   document.getElementById('sv-bd-info').textContent = bd.ok
@@ -1139,10 +1154,21 @@ function pintarBd(d){
     _svTile('Conexiones', `${_svNum(bd.conectados)} / ${_svNum(bd.max_conexiones)}`, `${_svNum(bd.ejecutando)} ejecutando · máximo usado ${_svNum(bd.max_usadas)}`, conPct, _svNivel(conPct, 70, 90)),
     _svTile('Conexiones de la app', pool.en_uso==null?'—':`${pool.en_uso} / ${pool.limite}`, `${pool.esperando==null?'—':pool.esperando} petición${pool.esperando===1?'':'es'} esperando conexión`, pool.en_uso==null?null:pool.en_uso/pool.limite*100, _svNivel(pool.esperando, 1, 5)),
     _svTile('Acierto de caché', cache==null?'—':_svNum(cache,1)+' %', `Memoria de MySQL ${_svBytes(bd.cache_tamano)} · ${bd.cache_uso==null?'—':_svNum(bd.cache_uso)+' % ocupada'}`, cache, cache==null?null:_svNivel(100-cache, 1, 5)),
-    _svTile('Consultas lentas', _svNum(lentasHora), `de 500 ms o más en la última hora · MySQL registra ${_svNum(tt.lentas)} desde que arrancó`, null, _svNivel(lentasHora, 1, 10)),
+    (() => { const u = (app.ultimas_lentas || [])[0];
+      const cuando = u ? ` · la última: ${_svNum(u.ms)} ms a las ${new Date(u.t).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}` : '';
+      return _svTile('Consultas lentas', _svNum(lentasHora), `de 500 ms o más en la última hora${cuando} · detalle abajo`, null, _svNivel(lentasHora, 5, 30)); })(),
     _svTile('Errores de consulta', _svNum(errHora), 'en la última hora', null, _svNivel(errHora, 1, 20)),
     _svTile('Bloqueos de filas', _svNum(tt.bloqueos), `espera promedio ${_svNum(tt.bloqueo_prom_ms)} ms · ${a.bloqueos??0} en los últimos segundos${tt.deadlocks!=null?' · '+_svNum(tt.deadlocks)+' deadlocks':''}`, null, _svNivel(a.bloqueos, 1, 10)),
-    _svTile('Tablas temporales en disco', tt.tmp_disco==null?'—':_svNum(tt.tmp_disco,1)+' %', 'de las tablas temporales que crea MySQL (lo ideal es poco)', tt.tmp_disco, _svNivel(tt.tmp_disco, 25, 50)),
+    (() => {
+      // Última hora (las muestras cada 10 s), no el acumulado desde que arrancó MySQL: ese lo inflan
+      // las migraciones de cada reinicio y, con poco tráfico, unas pocas consultas pesan mucho.
+      const hs = (d.historial || []).filter(x => x.tmp != null);
+      const tot = hs.reduce((s,x)=>s+x.tmp,0), disco = hs.reduce((s,x)=>s+x.tmp_disco,0);
+      const min = Math.max(hs.length / 6, 1), porMin = disco / min;
+      const p = tot ? disco / tot * 100 : null;
+      return _svTile('Tablas temporales en disco', _svNum(disco), `en ${min>=59?'la última hora':'los últimos '+Math.round(min)+' min'} · ${p==null?'sin temporales':_svNum(p,1)+' % de '+_svNum(tot)+' temporales'} · desde que arrancó MySQL ${_svNum(tt.tmp_disco,1)} %`,
+        p, _svNivel(porMin, 5, 30));
+    })(),
     _svTile('Lecturas sin índice', ps(a.escaneos)+' /s', `escaneos completos · ${_svNum(tt.uniones_sin_indice)} uniones sin índice desde que arrancó`, null, _svNivel(a.uniones_sin_indice, 1, 20)),
     _svTile('Filas', ps(a.filas_leidas)+' /s', `leídas · ${ps(a.filas_escritas)} /s escritas`, null, null),
     _svTile('Tráfico', _svBytes(a.salida)+'/s', `enviado · ${_svBytes(a.entrada)}/s recibido · ${_svNum(tt.abortadas)} conexiones abortadas`, null, null),
@@ -1167,10 +1193,22 @@ function pintarBd(d){
       cur.map(p => `<tr><td class="sv-sql">${_svE(p.consulta || p.comando)}</td><td>${_svE(p.estado||'')}</td><td class="n">${_svNum(p.segundos)} s</td></tr>`).join('')}</tbody></table>`;
 
   const ms = v => _svNum(v, v<10?1:0) + ' ms';
+  const ul = app.ultimas_lentas || [];
+  document.getElementById('sv-bd-ultlentas').innerHTML = !ul.length
+    ? '<div class="sv-nota">Ninguna consulta ha tardado 500 ms o más desde que arrancó el proceso.</div>'
+    : `<table><thead><tr><th>Hora</th><th>Consulta</th><th class="n">Duración</th></tr></thead><tbody>${
+      ul.map(x => `<tr><td style="white-space:nowrap">${new Date(x.t).toLocaleString('es-CO',{day:'2-digit',month:'2-digit',hour:'numeric',minute:'2-digit',second:'2-digit'})}</td><td class="sv-sql">${_svE(x.sql)}${x.err?' <span class="sv-est mal" style="margin:0">▲ falló</span>':''}</td><td class="n"><b>${ms(x.ms)}</b></td></tr>`).join('')}</tbody></table>`;
   document.getElementById('sv-bd-lentas').innerHTML = _svSqlTabla(app.lentas, 'Todavía no hay consultas medidas.',
     [['Veces', x=>_svNum(x.n)], ['Promedio', x=>'<b>'+ms(x.prom)+'</b>'], ['Máximo', x=>ms(x.max)], ['Errores', x=>x.err||'—']]);
   document.getElementById('sv-bd-costosas').innerHTML = _svSqlTabla(app.costosas, 'Todavía no hay consultas medidas.',
     [['Veces', x=>_svNum(x.n)], ['Promedio', x=>ms(x.prom)], ['Tiempo total', x=>'<b>'+_svDur(x.total/1000)+'</b>']]);
+  const su = bd.sin_uso;
+  document.getElementById('sv-bd-sinuso').innerHTML = !su ? '<div class="sv-nota">Sin datos.</div>' : !su.length
+    ? '<div class="sv-nota">Todas las tablas están en uso.</div>'
+    : `<table><thead><tr><th>Tabla</th><th class="n">Filas (aprox.)</th><th class="n">Tamaño</th><th></th></tr></thead><tbody>${
+      su.map(t => `<tr><td><code>${_svE(t.tabla)}</code></td><td class="n">${_svNum(t.filas)}</td><td class="n">${_svBytes(t.bytes)}</td>
+        <td class="n"><button class="btn btn-outline btn-sm" style="font-size:11px;padding:3px 9px;color:var(--red)" onclick="borrarTablaSinUso('${_svE(t.tabla)}', ${t.filas})">🗑️ Borrar…</button></td></tr>`).join('')}</tbody></table>`;
+
   document.getElementById('sv-bd-mysql').innerHTML = !bd.perf_schema
     ? '<div class="sv-nota">performance_schema está apagado en MySQL, así que no hay este detalle. Se prende con <code>performance_schema=ON</code> en la configuración de MySQL (requiere reiniciarlo).</div>'
     : _svSqlTabla(bd.mysql_costosas, 'MySQL todavía no tiene consultas registradas.',

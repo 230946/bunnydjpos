@@ -725,13 +725,9 @@ async function runMigrations() {
         console.log(`✅ Tabla ${m.table} OK`);
       } else {
         // Migración tipo ADD COLUMN
-        const { rows } = await pool.query(
-          `SELECT COUNT(*) AS cnt FROM information_schema.COLUMNS
-           WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
-          [m.table, m.column]
-        );
-        if (!rows[0] || parseInt(rows[0].cnt) === 0) {
+        if (!(await pool.columnaExiste(m.table, m.column))) {
           await pool.query(m.sql);
+          pool.columnaAgregada(m.table, m.column);
           console.log(`✅ Migración ${m.table}.${m.column} OK`);
         }
       }

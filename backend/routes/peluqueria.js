@@ -943,14 +943,14 @@ async function _ddl(sql) {
     const col = sql.match(/^\s*ALTER TABLE (\w+) ADD COLUMN (\w+)/i);
     const idx = sql.match(/^\s*ALTER TABLE (\w+) ADD INDEX (\w+)/i);
     if (col) {
-      const { rows } = await pool.query(`SELECT COUNT(*) AS n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=?`, [col[1], col[2]]);
-      if (parseInt(rows[0]?.n)) return;
+      if (await pool.columnaExiste(col[1], col[2])) return;
     }
     if (idx) {
       const { rows } = await pool.query(`SELECT COUNT(*) AS n FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND INDEX_NAME=?`, [idx[1], idx[2]]);
       if (parseInt(rows[0]?.n)) return;
     }
     await pool.query(sql);
+    if (col) pool.columnaAgregada(col[1], col[2]);
   } catch (e) { console.error('pel DDL:', e.message); }
 }
 

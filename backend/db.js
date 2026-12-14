@@ -12,7 +12,7 @@ require('dotenv').config();
 
 // ── Medición de consultas (panel Servidor del superadmin) ─────────
 // Solo la forma de la consulta: los valores se cambian por ? para no guardar datos.
-const medicion = { minutos: new Map(), sql: new Map(), desde: Date.now() };
+const medicion = { minutos: new Map(), sql: new Map(), desde: Date.now(), lentas: [] };
 function plantillaSql(sql) {
   return String(sql).replace(/'(?:[^'\\]|\\.)*'/g, '?').replace(/"(?:[^"\\]|\\.)*"/g, '?')
     .replace(/\b\d+(\.\d+)?\b/g, '?').replace(/\(\s*\?(\s*,\s*\?)+\s*\)/g, '(?…)')
@@ -27,6 +27,8 @@ function registrarConsulta(sql, ms, err) {
   medicion.minutos.set(k, b);
   if (medicion.minutos.size > 70) for (const v of medicion.minutos.keys()) if (v < k - 60) medicion.minutos.delete(v);
   const p = plantillaSql(sql);
+  // Las últimas 25 consultas de 500 ms o más, con su hora
+  if (ms >= 500) { medicion.lentas.push({ t: Date.now(), ms: Math.round(ms), sql: p, err: !!err }); if (medicion.lentas.length > 25) medicion.lentas.shift(); }
   const x = medicion.sql.get(p) || { n: 0, ms: 0, max: 0, err: 0 };
   x.n++; x.ms += ms; x.max = Math.max(x.max, ms); x.err += err ? 1 : 0;
   medicion.sql.set(p, x);
@@ -128,8 +130,27 @@ if (DB_TYPE === 'mysql' || DB_TYPE === 'mariadb') {
       } finally {
         conn.release();
       }
-    }
+    },
+    // ¿Existe la columna? Para las migraciones del arranque. Cada consulta a
+    // information_schema.COLUMNS crea una tabla temporal en disco, así que las
+    // columnas se leen una sola vez; si una no aparece (tabla recién creada o
+    // columna nueva) se confirma con una consulta directa.
+    columnaExiste: async (tabla, columna) => {
+      const clave = `${tabla}.${columna}`.toLowerCase();
+      _columnas ||= _pool.query(`SELECT TABLE_NAME AS t, COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()`)
+        .then(([r]) => new Set(r.map(x => `${x.t}.${x.c}`.toLowerCase())))
+        .catch(e => { _columnas = null; throw e; });
+      const cache = await _columnas;
+      if (cache.has(clave)) return true;
+      const [r] = await _pool.query(
+        `SELECT COUNT(*) AS n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?`, [tabla, columna]);
+      const existe = Number(r[0]?.n) > 0;
+      if (existe) cache.add(clave);
+      return existe;
+    },
+    columnaAgregada: (tabla, columna) => { _columnas?.then(s => s.add(`${tabla}.${columna}`.toLowerCase())).catch(() => {}); },
   };
+  let _columnas = null;
 
   // Migración de collation: convierte cualquier tabla que no esté en utf8mb4_unicode_ci
   // (ej. utf8mb4_0900_ai_ci de MySQL 8, o utf8mb4_uca1400_ai_ci de MariaDB 10.10+)

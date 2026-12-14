@@ -438,9 +438,10 @@ router.delete('/usuarios/:id', requirePermiso('personal'), async (req, res) => {
   // Agrega la columna solo si falta: así cada reinicio no deja «Duplicate column» en el log
   const agregarColumna = async (col, def) => {
     try {
-      const { rows } = await pool.query(
-        `SELECT COUNT(*) AS n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='horarios' AND COLUMN_NAME=?`, [col]);
-      if (!parseInt(rows[0]?.n)) await pool.query(`ALTER TABLE horarios ADD COLUMN ${col} ${def}`);
+      if (!(await pool.columnaExiste('horarios', col))) {
+        await pool.query(`ALTER TABLE horarios ADD COLUMN ${col} ${def}`);
+        pool.columnaAgregada('horarios', col);
+      }
     } catch (e) { console.error(`horarios.${col}:`, e.message); }
   };
   try { await pool.query(`ALTER TABLE horarios MODIFY COLUMN usuario_id VARCHAR(36) NULL`); } catch {}
