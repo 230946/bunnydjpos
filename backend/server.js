@@ -43,6 +43,8 @@ const PORT   = process.env.PORT || 3001;
 
 // ── Middlewares ───────────────────────────────────────────────────
 app.use(cors({ origin: '*' }));
+// Tiempos de cada petición a /api para el panel Servidor del superadmin
+app.use(require('./monitor').medirPeticiones);
 // Webhook de Bold: va antes de express.json porque la firma se calcula sobre
 // los bytes exactos del cuerpo.
 app.post('/api/webhooks/bold/:negocioId', express.raw({ type: '*/*', limit: '1mb' }), boldRouter.webhook);

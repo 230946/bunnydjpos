@@ -146,6 +146,12 @@ router.get('/negocios', async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+// ── Rendimiento del servidor ───────────────────────────────────
+router.get('/servidor', async (_, res) => {
+  try { res.json(await require('../monitor').estado()); }
+  catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 // ── Tipos de negocio: apagar / prender ─────────────────────────
 router.get('/tipos', async (_, res) => {
   try {

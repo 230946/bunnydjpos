@@ -9,6 +9,30 @@
  * Compatible también con PostgreSQL si DB_TYPE=pg
  */
 require('dotenv').config();
+
+// ── Medición de consultas (panel Servidor del superadmin) ─────────
+// Solo la forma de la consulta: los valores se cambian por ? para no guardar datos.
+const medicion = { minutos: new Map(), sql: new Map(), desde: Date.now() };
+function plantillaSql(sql) {
+  return String(sql).replace(/'(?:[^'\\]|\\.)*'/g, '?').replace(/"(?:[^"\\]|\\.)*"/g, '?')
+    .replace(/\b\d+(\.\d+)?\b/g, '?').replace(/\(\s*\?(\s*,\s*\?)+\s*\)/g, '(?…)')
+    .replace(/\s+/g, ' ').trim().slice(0, 220);
+}
+function registrarConsulta(sql, ms, err) {
+  // Las migraciones del arranque (CREATE/ALTER…) fallan a propósito cuando ya están hechas: no cuentan
+  if (/^\s*(CREATE|ALTER|DROP|RENAME|TRUNCATE)\b/i.test(sql)) return;
+  const k = Math.floor(Date.now() / 60000);
+  const b = medicion.minutos.get(k) || { n: 0, ms: 0, max: 0, err: 0, lentas: 0 };
+  b.n++; b.ms += ms; b.max = Math.max(b.max, ms); b.err += err ? 1 : 0; b.lentas += ms >= 500 ? 1 : 0;
+  medicion.minutos.set(k, b);
+  if (medicion.minutos.size > 70) for (const v of medicion.minutos.keys()) if (v < k - 60) medicion.minutos.delete(v);
+  const p = plantillaSql(sql);
+  const x = medicion.sql.get(p) || { n: 0, ms: 0, max: 0, err: 0 };
+  x.n++; x.ms += ms; x.max = Math.max(x.max, ms); x.err += err ? 1 : 0;
+  medicion.sql.set(p, x);
+  if (medicion.sql.size > 2000) medicion.sql.clear();
+}
+
 const DB_TYPE = (process.env.DB_TYPE || 'mysql').toLowerCase();
 let pool;
 
@@ -53,7 +77,8 @@ if (DB_TYPE === 'mysql' || DB_TYPE === 'mariadb') {
   });
 
   pool = {
-    query: async (sql, params, { silent = false } = {}) => {
+    query: async (sql, params, { silent = false, medir = true } = {}) => {
+      const t0 = medir ? performance.now() : 0; let fallo = false;
       try {
         const [result] = await _pool.query(sql, params || []);
         if (Array.isArray(result)) return { rows: result };
@@ -67,9 +92,20 @@ if (DB_TYPE === 'mysql' || DB_TYPE === 'mariadb') {
         rows.changedRows = result.changedRows;
         return { rows };
       } catch (e) {
+        fallo = true;
         if (!silent) console.error('DB Error:', e.message, '\nSQL:', sql.slice(0,120));
         throw e;
+      } finally {
+        if (medir) registrarConsulta(sql, performance.now() - t0, fallo);
       }
+    },
+    medicion,
+    // Conexiones del pool de la app: en uso, libres y peticiones esperando una
+    estadoPool: () => {
+      const p = _pool.pool || {};
+      const total = p._allConnections?.length ?? null, libres = p._freeConnections?.length ?? null;
+      return { limite: 10, total, libres, en_uso: total != null && libres != null ? total - libres : null,
+        esperando: p._connectionQueue?.length ?? null };
     },
     // Ejecuta fn(q) en una sola conexión dentro de BEGIN/COMMIT; si fn lanza,
     // hace ROLLBACK. q(sql, params) devuelve las filas (o el ResultSetHeader).
@@ -77,7 +113,12 @@ if (DB_TYPE === 'mysql' || DB_TYPE === 'mariadb') {
       const conn = await _pool.getConnection();
       try {
         await conn.beginTransaction();
-        const q = async (sql, params) => (await conn.query(sql, params || []))[0];
+        const q = async (sql, params) => {
+          const t0 = performance.now(); let fallo = false;
+          try { return (await conn.query(sql, params || []))[0]; }
+          catch (e) { fallo = true; throw e; }
+          finally { registrarConsulta(sql, performance.now() - t0, fallo); }
+        };
         const out = await fn(q);
         await conn.commit();
         return out;
