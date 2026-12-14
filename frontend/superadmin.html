@@ -36,6 +36,48 @@
 }}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:var(--text);background:var(--bg3);min-height:100vh}
 
+
+/* ── SERVIDOR ── */
+.sv-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;font-size:12px;color:var(--text2)}
+.sv-head b{color:var(--text);font-size:13px}
+.sv-vivo{display:inline-flex;align-items:center;gap:6px}
+.sv-vivo i{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+.sv-vivo.pausa i{background:var(--text3)}
+.sv-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.sv-tile .stat-val{font-size:24px;font-variant-numeric:tabular-nums}
+.sv-tile .sv-sub{font-size:12px;color:var(--text2);margin-top:2px;font-variant-numeric:tabular-nums}
+.sv-meter{height:6px;border-radius:3px;background:var(--bg3);margin-top:10px;overflow:hidden}
+.sv-meter span{display:block;height:100%;border-radius:3px;background:var(--text3)}
+.sv-est{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;margin-top:8px}
+.sv-est.ok{background:var(--green-l);color:var(--green-d)}
+.sv-est.alto{background:#FFF4D6;color:#8A5A00}
+.sv-est.mal{background:var(--red-l);color:#A32D2C}
+.sv-meter .ok{background:var(--green)}.sv-meter .alto{background:#D99A00}.sv-meter .mal{background:var(--red)}
+.sv-charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-bottom:16px}
+.sv-chart{padding:14px 16px 10px}
+.sv-chart h4{font-size:13px;font-weight:600;margin-bottom:2px}
+.sv-chart .sv-sub{font-size:11px;color:var(--text2);margin-bottom:8px}
+.sv-plot{position:relative;height:150px}
+.sv-plot svg{display:block;width:100%;height:100%;overflow:visible}
+.sv-plot .g{stroke:var(--border);stroke-width:1}
+.sv-plot text{fill:var(--text2);font-size:10px;font-variant-numeric:tabular-nums}
+.sv-plot .ln{fill:none;stroke:var(--green);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sv-plot .ar{fill:var(--green);opacity:.08}
+.sv-plot .cx{stroke:var(--text3);stroke-width:1;stroke-dasharray:3 3}
+.sv-plot .pt{fill:var(--green);stroke:var(--bg);stroke-width:2}
+.sv-tip{position:absolute;pointer-events:none;background:var(--text);color:var(--bg);font-size:11px;padding:5px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-110%);font-variant-numeric:tabular-nums}
+.sv-vacio{height:150px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text2)}
+.sv-tablas{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:12px}
+.sv-tablas td,.sv-tablas th{padding:7px 12px;font-size:12px}
+.sv-tablas td.n{text-align:right;font-variant-numeric:tabular-nums}
+.sv-tablas th.n{text-align:right}
+.sv-tablas code{font-size:11px}
+.sv-nota{padding:14px 16px;font-size:12px;color:var(--text2)}
+.sv-h{font-size:15px;font-weight:600;margin:22px 0 4px}
+.sv-hsub{font-size:12px;color:var(--text2);margin-bottom:12px}
+.sv-tablas .sv-sql{font-family:ui-monospace,Consolas,monospace;font-size:11px;max-width:520px;word-break:break-word;color:var(--text)}
+.sv-tablas .sv-ancha{grid-column:1/-1}
+
 /* ── LOGIN ── */
 .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg3)}
 .login-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);padding:36px 32px;width:360px}
@@ -276,6 +318,7 @@ tr:hover td{background:var(--bg2)}
     <button class="nav-btn" onclick="showPanel('actividad',this)">📜 Actividad</button>
     <button class="nav-btn" onclick="showPanel('contratos',this)">📄 Contratos</button>
     <button class="nav-btn" onclick="showPanel('damacore',this)">🧩 Empresas DAMACore</button>
+    <button class="nav-btn" onclick="showPanel('servidor',this)">🖥️ Servidor</button>
     <button class="nav-btn" onclick="showPanel('docs',this)">📚 Documentación</button>
     <div style="margin-top:auto;padding-top:16px;border-top:0.5px solid var(--border)">
       <button class="nav-btn" onclick="toggleFullscreenPOS()">⛶ Pantalla completa</button>
@@ -300,6 +343,7 @@ tr:hover td{background:var(--bg2)}
     <button class="sa-nav-icon" onclick="showPanel('actividad',this)">📜<span class="lbl">Actividad</span></button>
     <button class="sa-nav-icon" onclick="showPanel('contratos',this)">📄<span class="lbl">Contratos</span></button>
     <button class="sa-nav-icon" onclick="showPanel('damacore',this)">🧩<span class="lbl">DAMACore</span></button>
+    <button class="sa-nav-icon" onclick="showPanel('servidor',this)">🖥️<span class="lbl">Servidor</span></button>
     <button class="sa-nav-icon" onclick="showPanel('docs',this)">📚<span class="lbl">Docs</span></button>
     <div class="mob-sidebar-bot">
       <button class="sa-nav-icon" onclick="toggleFullscreenPOS()">⛶<span class="lbl">Pantalla</span></button>
@@ -496,6 +540,33 @@ tr:hover td{background:var(--bg2)}
       <!-- EMPRESAS DAMACORE (ERP/CRM): el panel de empresas de DAMACore, servido por este backend en /damacore-panel/ -->
       <div class="panel" id="panel-damacore">
         <iframe id="damacore-frame" title="Empresas DAMACore" style="width:100%;height:calc(100vh - 96px);min-height:520px;border:0;border-radius:var(--r);background:transparent;display:block"></iframe>
+      </div>
+
+      <!-- SERVIDOR: rendimiento y procesos (vía /api/superadmin/servidor) -->
+      <div class="panel" id="panel-servidor">
+        <div class="sv-head">
+          <div id="sv-maquina">Cargando…</div>
+          <div><span class="sv-vivo" id="sv-vivo"><i></i><span>Se actualiza cada 5 s</span></span></div>
+        </div>
+        <div class="sv-tiles" id="sv-tiles"></div>
+        <div class="sv-charts" id="sv-charts"></div>
+        <div class="sv-tablas">
+          <div class="table-wrap"><div class="table-header"><h3>Procesos de la aplicación (pm2)</h3></div><div id="sv-pm2"></div></div>
+          <div class="table-wrap"><div class="table-header"><h3>Procesos del servidor que más consumen</h3></div><div id="sv-procesos"></div></div>
+          <div class="table-wrap sv-ancha"><div class="table-header"><h3>Rutas más lentas</h3><span style="font-size:11px;color:var(--text2)">desde que arrancó el proceso</span></div><div id="sv-rutas"></div></div>
+        </div>
+
+        <h3 class="sv-h">Base de datos</h3>
+        <div class="sv-hsub" id="sv-bd-info"></div>
+        <div class="sv-tiles" id="sv-bd-tiles"></div>
+        <div class="sv-charts" id="sv-bd-charts"></div>
+        <div class="sv-tablas">
+          <div class="table-wrap sv-ancha"><div class="table-header"><h3>Consultas corriendo ahora</h3></div><div id="sv-bd-curso"></div></div>
+          <div class="table-wrap sv-ancha"><div class="table-header"><h3>Consultas más lentas</h3><span style="font-size:11px;color:var(--text2)">promedio por consulta · medido por la app desde que arrancó</span></div><div id="sv-bd-lentas"></div></div>
+          <div class="table-wrap sv-ancha"><div class="table-header"><h3>Consultas que más tiempo suman</h3><span style="font-size:11px;color:var(--text2)">veces × duración: las que más conviene optimizar</span></div><div id="sv-bd-costosas"></div></div>
+          <div class="table-wrap sv-ancha"><div class="table-header"><h3>Según MySQL</h3><span style="font-size:11px;color:var(--text2)">performance_schema · filas revisadas y uso de índices</span></div><div id="sv-bd-mysql"></div></div>
+          <div class="table-wrap sv-ancha"><div class="table-header"><h3>Tablas más pesadas</h3><span style="font-size:11px;color:var(--text2)" id="sv-bd-total"></span></div><div id="sv-tablas"></div></div>
+        </div>
       </div>
 
       <!-- DOCUMENTACIÓN TÉCNICA de DJPOS y DAMACore (docs/ de cada repositorio, vía /api/superadmin/docs) -->
@@ -933,7 +1004,7 @@ function showPanel(p,btn){
   document.querySelectorAll('.sa-nav-icon').forEach(el=>el.classList.remove('active'));
   document.getElementById('panel-'+p).classList.add('active');
   if(btn) btn.classList.add('active');
-  const titles={dashboard:'Dashboard',negocios:'Negocios',usuarios:'Usuarios',establecimientos:'Por establecimiento',facturacion:'Facturación',planes:'Planes & Licencias',actividad:'Log de actividad',contratos:'Contratos',damacore:'Empresas DAMACore (ERP · CRM)',docs:'Documentación técnica'};
+  const titles={dashboard:'Dashboard',negocios:'Negocios',usuarios:'Usuarios',establecimientos:'Por establecimiento',facturacion:'Facturación',planes:'Planes & Licencias',actividad:'Log de actividad',contratos:'Contratos',damacore:'Empresas DAMACore (ERP · CRM)',docs:'Documentación técnica',servidor:'Rendimiento del servidor'};
   document.getElementById('topbar-title').textContent=titles[p]||p;
   if(p==='negocios'){ loadNegocios(); loadTipos(); }
   if(p==='usuarios') loadUsuarios();
@@ -944,6 +1015,211 @@ function showPanel(p,btn){
   if(p==='contratos') loadContratos();
   if(p==='damacore'){ const fr=document.getElementById('damacore-frame'); if(!fr.src) fr.src='/damacore-panel/'; }
   if(p==='docs') initDocs();
+  if(p==='servidor') initServidor();
+}
+
+// ── Servidor: rendimiento y procesos ──────────────────────────
+const SV = { timer: null, datos: null };
+const _svE = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function _svBytes(b){ if(b==null) return '—'; const u=['B','KB','MB','GB','TB']; let i=0; while(b>=1024&&i<4){b/=1024;i++;} return (b>=100||i===0?Math.round(b):b.toFixed(1))+' '+u[i]; }
+function _svDur(s){ if(s==null) return '—'; const d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60);
+  return d?`${d} d ${h} h`:h?`${h} h ${m} min`:m?`${m} min`:`${Math.round(s)} s`; }
+function _svNum(n,dec=0){ return n==null?'—':Number(n).toLocaleString('es-CO',{maximumFractionDigits:dec,minimumFractionDigits:dec}); }
+// Estado con texto, no solo color
+function _svNivel(v, alto, mal){ return v==null?null : v>=mal?['mal','Crítico'] : v>=alto?['alto','Alto'] : ['ok','Normal']; }
+function _svTile(titulo, val, sub, pct, nivel){
+  const n = nivel ? `<span class="sv-est ${nivel[0]}">${nivel[0]==='ok'?'●':'▲'} ${nivel[1]}</span>` : '';
+  const m = pct!=null ? `<div class="sv-meter" role="img" aria-label="${_svNum(pct)} %"><span class="${nivel?nivel[0]:''}" style="width:${Math.max(0,Math.min(100,pct))}%"></span></div>` : '';
+  return `<div class="stat-card sv-tile"><div class="stat-label">${titulo}</div><div class="stat-val">${val}</div><div class="sv-sub">${sub}</div>${m}${n}</div>`;
+}
+
+function initServidor(){
+  cargarServidor();
+  clearInterval(SV.timer);
+  SV.timer = setInterval(() => {
+    const activo = document.getElementById('panel-servidor').classList.contains('active');
+    if (!activo) { clearInterval(SV.timer); SV.timer = null; return; }
+    if (!document.hidden) cargarServidor();
+  }, 5000);
+}
+async function cargarServidor(){
+  const vivo = document.getElementById('sv-vivo');
+  try {
+    const d = await api('/superadmin/servidor');
+    SV.datos = d; vivo.classList.remove('pausa'); vivo.querySelector('span').textContent = 'Se actualiza cada 5 s';
+    pintarServidor(d);
+  } catch(e) {
+    vivo.classList.add('pausa'); vivo.querySelector('span').textContent = 'Sin respuesta: ' + e.message;
+  }
+}
+function pintarServidor(d){
+  const s = d.sistema, nd = d.node, bd = d.bd || {};
+  document.getElementById('sv-maquina').innerHTML =
+    `<b>${_svE(s.host)}</b> · ${_svE(s.so)} · ${s.cpus} núcleo${s.cpus===1?'':'s'} · encendido hace ${_svDur(s.desde_s)}`;
+
+  const memUsada = s.mem_total - s.mem_disponible, memPct = memUsada / s.mem_total * 100;
+  const disco = (s.discos || [])[0];
+  const discoPct = disco ? (1 - disco.libre / disco.total) * 100 : null;
+  const pm = d.peticiones.por_minuto, ult = pm[pm.length - 1], ant = pm[pm.length - 2];
+  const ref = ult.n >= (ant?.n || 0) ? ult : ant;
+  const errHora = pm.reduce((a, b) => a + b.err, 0);
+  const cargaPct = s.carga[0] / s.cpus * 100;
+  document.getElementById('sv-tiles').innerHTML = [
+    _svTile('CPU', s.cpu==null?'—':_svNum(s.cpu,1)+' %', `Carga ${s.carga.map(x=>_svNum(x,2)).join(' · ')} (1 · 5 · 15 min)`, s.cpu, _svNivel(Math.max(s.cpu??0, cargaPct), 70, 90)),
+    _svTile('Memoria', _svNum(memPct,1)+' %', `${_svBytes(memUsada)} de ${_svBytes(s.mem_total)}`, memPct, _svNivel(memPct, 80, 92)),
+    disco ? _svTile('Disco', _svNum(discoPct,1)+' %', `${_svBytes(disco.libre)} libres de ${_svBytes(disco.total)}`, discoPct, _svNivel(discoPct, 80, 90))
+          : _svTile('Disco', '—', 'No disponible en esta versión de Node', null, null),
+    _svTile('Aplicación (Node)', _svBytes(nd.rss), `Retraso interno ${nd.loop_p99==null?'—':_svNum(nd.loop_p99,1)+' ms'} · activa hace ${_svDur(nd.desde_s)}`, null, _svNivel(nd.loop_p99, 100, 500)),
+    bd.ok ? _svTile('Base de datos', _svNum(bd.ping_ms)+' ms', `${_svNum(bd.conectados)} conexiones de ${_svNum(bd.max_conexiones)} · ${_svBytes(bd.tamano)}`, null, _svNivel(bd.ping_ms, 50, 250))
+          : _svTile('Base de datos', 'Sin conexión', _svE(bd.error || ''), null, ['mal','Caída']),
+    _svTile('Peticiones', _svNum(ref?.n)+' /min', `Promedio ${ref?.prom==null?'—':_svNum(ref.prom)+' ms'} · ${errHora} error${errHora===1?'':'es'} en la última hora`, null, _svNivel(errHora, 1, 20)),
+  ].join('');
+
+  const h = d.historial || [];
+  const graf = [
+    { id:'cpu', t:'CPU', sub:'% de uso · última hora', pts:h.map(x=>({t:x.t,v:x.cpu})), fmt:v=>_svNum(v,1)+' %', max:100 },
+    { id:'mem', t:'Memoria', sub:'% de uso · última hora', pts:h.map(x=>({t:x.t,v:x.mem})), fmt:v=>_svNum(v,1)+' %', max:100 },
+    { id:'pet', t:'Peticiones por minuto', sub:'a la API · última hora', pts:pm.map(x=>({t:x.t,v:x.n})), fmt:v=>_svNum(v)+' /min' },
+    { id:'ms', t:'Tiempo de respuesta', sub:'promedio por minuto, en ms · última hora', pts:pm.map(x=>({t:x.t,v:x.prom})), fmt:v=>_svNum(v)+' ms' },
+  ];
+  const box = document.getElementById('sv-charts');
+  if (!box.children.length) box.innerHTML = graf.map(g =>
+    `<div class="stat-card sv-chart"><h4>${g.t}</h4><div class="sv-sub">${g.sub}</div><div class="sv-plot" id="sv-g-${g.id}"></div></div>`).join('');
+  graf.forEach(g => _svLinea(document.getElementById('sv-g-'+g.id), g.pts, g.fmt, g.max));
+
+  const pm2 = d.pm2;
+  document.getElementById('sv-pm2').innerHTML = !pm2 ? '<div class="sv-nota">No se pudo leer pm2 en este equipo (en el servidor de producción sí aparece).</div>' :
+    `<table><thead><tr><th>Proceso</th><th>Estado</th><th class="n">CPU</th><th class="n">Memoria</th><th class="n">Activo hace</th><th class="n">Reinicios</th></tr></thead><tbody>${
+      pm2.map(p => { const ok = p.estado==='online';
+        return `<tr><td><b>${_svE(p.nombre)}</b> <span style="color:var(--text2)">pid ${_svE(p.pid)}</span></td>
+        <td><span class="sv-est ${ok?'ok':'mal'}" style="margin:0">${ok?'● En línea':'▲ '+_svE(p.estado)}</span></td>
+        <td class="n">${_svNum(p.cpu,1)} %</td><td class="n">${_svBytes(p.memoria)}</td>
+        <td class="n">${p.desde?_svDur((d.ahora-p.desde)/1000):'—'}</td><td class="n">${_svNum(p.reinicios)}</td></tr>`; }).join('')}</tbody></table>`;
+
+  const pr = d.procesos;
+  document.getElementById('sv-procesos').innerHTML = !pr ? '<div class="sv-nota">Solo disponible en el servidor Linux.</div>' :
+    `<table><thead><tr><th>Programa</th><th>Usuario</th><th class="n">CPU</th><th class="n">Memoria</th><th class="n">Activo hace</th></tr></thead><tbody>${
+      pr.map(p => `<tr><td><code>${_svE(p.programa)}</code> <span style="color:var(--text2)">${p.pid}</span></td><td>${_svE(p.usuario)}</td>
+        <td class="n">${_svNum(p.cpu,1)} %</td><td class="n">${_svBytes(p.rss)}</td><td class="n">${_svDur(p.segundos)}</td></tr>`).join('')}</tbody></table>`;
+
+  const rl = d.peticiones.lentas;
+  document.getElementById('sv-rutas').innerHTML = !rl.length ? '<div class="sv-nota">Todavía no hay peticiones medidas.</div>' :
+    `<table><thead><tr><th>Ruta</th><th class="n">Veces</th><th class="n">Promedio</th><th class="n">Máximo</th><th class="n">Errores</th></tr></thead><tbody>${
+      rl.map(r => `<tr><td><code>${_svE(r.ruta)}</code></td><td class="n">${_svNum(r.n)}</td><td class="n">${_svNum(r.prom)} ms</td><td class="n">${_svNum(r.max)} ms</td><td class="n">${r.err||'—'}</td></tr>`).join('')}</tbody></table>`;
+
+  document.getElementById('sv-bd-total').textContent = bd.ok ? `${_svNum(bd.tablas)} tablas · ${_svBytes(bd.tamano)} · MySQL ${bd.version||''}` : '';
+  document.getElementById('sv-tablas').innerHTML = !bd.pesadas ? '<div class="sv-nota">Sin datos de la base de datos.</div>' :
+    `<table><thead><tr><th>Tabla</th><th class="n">Filas (aprox.)</th><th class="n">Datos</th><th class="n">Índices</th><th class="n">Total</th><th class="n">Espacio sin usar</th></tr></thead><tbody>${
+      bd.pesadas.map(t => `<tr><td><code>${_svE(t.tabla)}</code></td><td class="n">${_svNum(t.filas)}</td><td class="n">${_svBytes(t.datos)}</td><td class="n">${_svBytes(t.indices)}</td><td class="n"><b>${_svBytes(t.bytes)}</b></td><td class="n">${t.libre?_svBytes(t.libre):'—'}</td></tr>`).join('')}</tbody></table>`;
+  pintarBd(d);
+}
+
+function _svSqlTabla(lista, vacio, cols){
+  if (!lista || !lista.length) return `<div class="sv-nota">${vacio}</div>`;
+  return `<table><thead><tr><th>Consulta</th>${cols.map(c=>`<th class="n">${c[0]}</th>`).join('')}</tr></thead><tbody>${
+    lista.map(x => `<tr><td class="sv-sql">${_svE(x.sql)}</td>${cols.map(c=>`<td class="n">${c[1](x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function pintarBd(d){
+  const bd = d.bd || {}, a = bd.ahora || {}, tt = bd.total || {}, app = bd.app || {};
+  document.getElementById('sv-bd-info').textContent = bd.ok
+    ? `${bd.version||''} · encendida hace ${_svDur(bd.desde_s)} · ${_svNum(tt.consultas)} consultas desde que arrancó · registro de lentas ${bd.registro_lentas?'prendido (más de '+_svNum(bd.umbral_lenta_s,1)+' s)':'apagado'}`
+    : 'Sin conexión con la base de datos: ' + (bd.error || '');
+  if (!bd.ok) { ['sv-bd-tiles','sv-bd-charts'].forEach(id => document.getElementById(id).innerHTML=''); return; }
+
+  const pm = app.por_minuto || [], ult = pm[pm.length-1] || {}, ant = pm[pm.length-2] || {};
+  const ref = (ult.n||0) >= (ant.n||0) ? ult : ant;
+  const lentasHora = pm.reduce((s,x)=>s+x.lentas,0), errHora = pm.reduce((s,x)=>s+x.err,0);
+  const conPct = bd.max_conexiones ? bd.conectados / bd.max_conexiones * 100 : null;
+  const pool = app.pool || {};
+  const cache = a.cache ?? tt.cache;
+  const ps = v => v==null ? '—' : _svNum(v, v<10?1:0);
+  document.getElementById('sv-bd-tiles').innerHTML = [
+    _svTile('Consultas por segundo', ps(a.qps), `select ${ps(a.select)} · insert ${ps(a.insert)} · update ${ps(a.update)} · delete ${ps(a.delete)}`, null, null),
+    _svTile('Tiempo por consulta', ref.prom==null?'—':_svNum(ref.prom,1)+' ms', `Promedio del último minuto en la app · máximo ${ref.max==null?'—':_svNum(ref.max)+' ms'}`, null, _svNivel(ref.prom, 20, 100)),
+    _svTile('Conexiones', `${_svNum(bd.conectados)} / ${_svNum(bd.max_conexiones)}`, `${_svNum(bd.ejecutando)} ejecutando · máximo usado ${_svNum(bd.max_usadas)}`, conPct, _svNivel(conPct, 70, 90)),
+    _svTile('Conexiones de la app', pool.en_uso==null?'—':`${pool.en_uso} / ${pool.limite}`, `${pool.esperando==null?'—':pool.esperando} petición${pool.esperando===1?'':'es'} esperando conexión`, pool.en_uso==null?null:pool.en_uso/pool.limite*100, _svNivel(pool.esperando, 1, 5)),
+    _svTile('Acierto de caché', cache==null?'—':_svNum(cache,1)+' %', `Memoria de MySQL ${_svBytes(bd.cache_tamano)} · ${bd.cache_uso==null?'—':_svNum(bd.cache_uso)+' % ocupada'}`, cache, cache==null?null:_svNivel(100-cache, 1, 5)),
+    _svTile('Consultas lentas', _svNum(lentasHora), `de 500 ms o más en la última hora · MySQL registra ${_svNum(tt.lentas)} desde que arrancó`, null, _svNivel(lentasHora, 1, 10)),
+    _svTile('Errores de consulta', _svNum(errHora), 'en la última hora', null, _svNivel(errHora, 1, 20)),
+    _svTile('Bloqueos de filas', _svNum(tt.bloqueos), `espera promedio ${_svNum(tt.bloqueo_prom_ms)} ms · ${a.bloqueos??0} en los últimos segundos${tt.deadlocks!=null?' · '+_svNum(tt.deadlocks)+' deadlocks':''}`, null, _svNivel(a.bloqueos, 1, 10)),
+    _svTile('Tablas temporales en disco', tt.tmp_disco==null?'—':_svNum(tt.tmp_disco,1)+' %', 'de las tablas temporales que crea MySQL (lo ideal es poco)', tt.tmp_disco, _svNivel(tt.tmp_disco, 25, 50)),
+    _svTile('Lecturas sin índice', ps(a.escaneos)+' /s', `escaneos completos · ${_svNum(tt.uniones_sin_indice)} uniones sin índice desde que arrancó`, null, _svNivel(a.uniones_sin_indice, 1, 20)),
+    _svTile('Filas', ps(a.filas_leidas)+' /s', `leídas · ${ps(a.filas_escritas)} /s escritas`, null, null),
+    _svTile('Tráfico', _svBytes(a.salida)+'/s', `enviado · ${_svBytes(a.entrada)}/s recibido · ${_svNum(tt.abortadas)} conexiones abortadas`, null, null),
+  ].join('');
+
+  const h = d.historial || [];
+  const graf = [
+    { id:'qps', t:'Consultas por segundo', sub:'MySQL · última hora', pts:h.map(x=>({t:x.t,v:x.qps})), fmt:v=>_svNum(v,1)+' /s' },
+    { id:'cms', t:'Tiempo por consulta', sub:'promedio en la app, en ms · última hora', pts:pm.map(x=>({t:x.t,v:x.prom})), fmt:v=>_svNum(v,1)+' ms' },
+    { id:'hil', t:'Consultas ejecutando a la vez', sub:'MySQL · última hora', pts:h.map(x=>({t:x.t,v:x.hilos})), fmt:v=>_svNum(v) },
+    { id:'cac', t:'Acierto de caché', sub:'% de lecturas servidas desde memoria · última hora', pts:h.map(x=>({t:x.t,v:x.cache})), fmt:v=>_svNum(v,1)+' %', max:100 },
+  ];
+  const box = document.getElementById('sv-bd-charts');
+  if (!box.children.length) box.innerHTML = graf.map(g =>
+    `<div class="stat-card sv-chart"><h4>${g.t}</h4><div class="sv-sub">${g.sub}</div><div class="sv-plot" id="sv-g-${g.id}"></div></div>`).join('');
+  graf.forEach(g => _svLinea(document.getElementById('sv-g-'+g.id), g.pts, g.fmt, g.max));
+
+  const cur = bd.en_curso;
+  document.getElementById('sv-bd-curso').innerHTML = !cur ? '<div class="sv-nota">No se pudo leer la lista de procesos de MySQL.</div>' : !cur.length
+    ? '<div class="sv-nota">No hay consultas corriendo en este momento.</div>'
+    : `<table><thead><tr><th>Consulta</th><th>Estado</th><th class="n">Lleva</th></tr></thead><tbody>${
+      cur.map(p => `<tr><td class="sv-sql">${_svE(p.consulta || p.comando)}</td><td>${_svE(p.estado||'')}</td><td class="n">${_svNum(p.segundos)} s</td></tr>`).join('')}</tbody></table>`;
+
+  const ms = v => _svNum(v, v<10?1:0) + ' ms';
+  document.getElementById('sv-bd-lentas').innerHTML = _svSqlTabla(app.lentas, 'Todavía no hay consultas medidas.',
+    [['Veces', x=>_svNum(x.n)], ['Promedio', x=>'<b>'+ms(x.prom)+'</b>'], ['Máximo', x=>ms(x.max)], ['Errores', x=>x.err||'—']]);
+  document.getElementById('sv-bd-costosas').innerHTML = _svSqlTabla(app.costosas, 'Todavía no hay consultas medidas.',
+    [['Veces', x=>_svNum(x.n)], ['Promedio', x=>ms(x.prom)], ['Tiempo total', x=>'<b>'+_svDur(x.total/1000)+'</b>']]);
+  document.getElementById('sv-bd-mysql').innerHTML = !bd.perf_schema
+    ? '<div class="sv-nota">performance_schema está apagado en MySQL, así que no hay este detalle. Se prende con <code>performance_schema=ON</code> en la configuración de MySQL (requiere reiniciarlo).</div>'
+    : _svSqlTabla(bd.mysql_costosas, 'MySQL todavía no tiene consultas registradas.',
+      [['Veces', x=>_svNum(x.n)], ['Promedio', x=>ms(x.prom)], ['Total', x=>'<b>'+_svDur(x.total/1000)+'</b>'],
+       ['Filas revisadas por enviada', x=>x.enviadas?_svNum(x.examinadas/x.enviadas,1):_svNum(x.examinadas)], ['Sin índice', x=>x.sin_indice?'▲ '+_svNum(x.sin_indice):'—']]);
+}
+
+// Línea de una sola serie con tooltip al pasar el cursor
+function _svLinea(el, pts, fmt, maxFijo){
+  const datos = pts.filter(p => p.v != null);
+  if (datos.length < 2) { el.innerHTML = '<div class="sv-vacio">Juntando datos… (aparecen en unos segundos)</div>'; return; }
+  const W = el.clientWidth || 300, H = el.clientHeight || 150, L = 38, R = 8, T = 8, B = 18;
+  const t0 = pts[0].t, t1 = pts[pts.length-1].t || t0 + 1;
+  const crudo = Math.max(...datos.map(p => p.v), 0);
+  const paso = (m => { const e = Math.pow(10, Math.floor(Math.log10(m || 1))); return [1,2,2.5,5,10].map(k=>k*e).find(k => k*3 >= m) || 10*e; })(crudo);
+  const max = maxFijo ?? Math.max(paso * 3, 1);
+  const x = t => L + (t - t0) / Math.max(t1 - t0, 1) * (W - L - R);
+  const y = v => T + (1 - v / max) * (H - T - B);
+  // Un hueco (minuto sin datos) corta la línea en vez de inventar un valor
+  let d = '', a = '', prev = null;
+  pts.forEach(p => {
+    if (p.v == null) { if (prev) a += `L${x(prev.t)},${y(0)}Z`; prev = null; return; }
+    if (!prev) { d += `M${x(p.t)},${y(p.v)}`; a += `M${x(p.t)},${y(0)}L${x(p.t)},${y(p.v)}`; }
+    else { d += `L${x(p.t)},${y(p.v)}`; a += `L${x(p.t)},${y(p.v)}`; }
+    prev = p;
+  });
+  if (prev) a += `L${x(prev.t)},${y(0)}Z`;
+  const marcas = [0, max/3, max*2/3, max];
+  const fmtEje = v => max >= 1000 ? _svNum(v/1000,1)+'k' : _svNum(v, max < 3 ? 1 : 0);
+  const ultimo = datos[datos.length-1];
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Último valor: ${fmt(ultimo.v)}">
+    ${marcas.map(m => `<line class="g" x1="${L}" x2="${W-R}" y1="${y(m)}" y2="${y(m)}"/><text x="${L-6}" y="${y(m)+3}" text-anchor="end">${fmtEje(m)}</text>`).join('')}
+    <text x="${L}" y="${H-4}">hace ${Math.round((t1-t0)/60000)} min</text><text x="${W-R}" y="${H-4}" text-anchor="end">ahora</text>
+    <path class="ar" d="${a}"/><path class="ln" d="${d}"/>
+    <circle class="pt" r="4" cx="${x(ultimo.t)}" cy="${y(ultimo.v)}"/>
+    <g class="hv" style="display:none"><line class="cx" y1="${T}" y2="${H-B}"/><circle class="pt" r="4"/></g>
+    <rect x="${L}" y="0" width="${W-L-R}" height="${H}" fill="transparent"/></svg><div class="sv-tip" style="display:none"></div>`;
+  const svg = el.querySelector('svg'), hv = svg.querySelector('.hv'), tip = el.querySelector('.sv-tip');
+  svg.addEventListener('mousemove', ev => {
+    const r = svg.getBoundingClientRect(), mx = (ev.clientX - r.left) * W / r.width;
+    let mejor = datos[0]; for (const p of datos) if (Math.abs(x(p.t)-mx) < Math.abs(x(mejor.t)-mx)) mejor = p;
+    const px = x(mejor.t), py = y(mejor.v);
+    hv.style.display = ''; hv.querySelector('line').setAttribute('x1', px); hv.querySelector('line').setAttribute('x2', px);
+    hv.querySelector('circle').setAttribute('cx', px); hv.querySelector('circle').setAttribute('cy', py);
+    const hora = new Date(mejor.t).toLocaleTimeString('es-CO', { hour:'numeric', minute:'2-digit' });
+    tip.style.display = ''; tip.textContent = `${fmt(mejor.v)} · ${hora}`;
+    tip.style.left = (px * r.width / W) + 'px'; tip.style.top = (py * r.height / H) + 'px';
+  });
+  svg.addEventListener('mouseleave', () => { hv.style.display = 'none'; tip.style.display = 'none'; });
 }
 
 // ── Documentación técnica (docs/ de DJPOS y DAMACore, solo super admin) ──
