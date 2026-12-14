@@ -15,6 +15,7 @@ const crypto  = require('crypto');
 const { v4: uuid } = require('uuid');
 const { pool, ph } = require('../db');
 const { authMiddleware, bloqueoFueraDeTurno } = require('../middleware/auth');
+const { tipoApagado, mensajeApagado } = require('../tipos-negocio');
 const { limitePorIp, crearLimiteLogin } = require('../middleware/limites');
 const { esCuentaAdmin, cargarCuenta } = require('../middleware/cuentas');
 const { enviarEnlaceRecuperacion, enviarAvisoClaveCambiada } = require('../mailer');
@@ -109,6 +110,11 @@ router.post('/login', async (req, res) => {
 
     let permisos = {};
     try { permisos = typeof user.permisos === 'string' ? JSON.parse(user.permisos) : (user.permisos || {}); } catch {}
+
+    if (!user.es_superadmin && user.negocio_id) {
+      const { rows: neg } = await pool.query(`SELECT tipo FROM negocios WHERE id=? LIMIT 1`, [user.negocio_id]);
+      if (await tipoApagado(neg[0]?.tipo)) return res.status(403).json({ error: mensajeApagado(neg[0].tipo), servicio_apagado: true });
+    }
 
     const bloqueo = await bloqueoFueraDeTurno({ negocio_id: user.negocio_id, es_superadmin: user.es_superadmin, permisos });
     if (bloqueo) return res.status(403).json({ error: bloqueo });

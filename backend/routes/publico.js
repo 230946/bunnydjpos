@@ -14,6 +14,11 @@ const { v4: uuid } = require('uuid');
 const { pool, ph } = require('../db');
 
 // GET /api/publico/menu/:negocio_id — menú público para armar el pedido
+// Tipos de negocio apagados por el superadmin (la página de inicio los oculta)
+router.get('/tipos-apagados', async (_, res) => {
+  res.json([...(await require('../tipos-negocio').tiposApagados())]);
+});
+
 router.get('/menu/:negocio_id', async (req, res) => {
   try {
     const { negocio_id } = req.params;
