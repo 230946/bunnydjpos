@@ -40,11 +40,17 @@ function cpuPct() {
   return total > 0 ? Math.round(ocupado / total * 1000) / 10 : 0;
 }
 // En Linux "libre" no cuenta la caché que el sistema suelta cuando hace falta: MemAvailable sí
+// En Linux también se separa la caché (se libera sola cuando un programa la pide) y el swap.
 function memoria() {
   const total = os.totalmem();
   try {
-    const m = /MemAvailable:\s+(\d+) kB/.exec(fs.readFileSync('/proc/meminfo', 'utf8'));
-    if (m) return { total, disponible: +m[1] * 1024 };
+    const mi = Object.fromEntries(fs.readFileSync('/proc/meminfo', 'utf8').split('\n')
+      .map(l => /^(\w+):\s+(\d+) kB/.exec(l)).filter(Boolean).map(m => [m[1], +m[2] * 1024]));
+    if (mi.MemAvailable != null) {
+      const cache = (mi.Cached || 0) + (mi.Buffers || 0) + (mi.SReclaimable || 0);
+      return { total, disponible: mi.MemAvailable, cache, libre: mi.MemFree,
+        swap_total: mi.SwapTotal || 0, swap_usado: (mi.SwapTotal || 0) - (mi.SwapFree || 0) };
+    }
   } catch { /* no es Linux */ }
   return { total, disponible: os.freemem() };
 }
@@ -67,6 +73,7 @@ function tasas(a, b, seg) {
     lentas: d('Slow_queries'),
     cache: lecturas ? Math.round((1 - d('Innodb_buffer_pool_reads') / lecturas) * 1000) / 10 : null,
     tmp_disco: pct(d('Created_tmp_disk_tables'), d('Created_tmp_tables')),
+    tmp_n: d('Created_tmp_tables'), tmp_disco_n: d('Created_tmp_disk_tables'),
     escaneos: ps('Select_scan'), uniones_sin_indice: d('Select_full_join'),
     filas_leidas: ps('Innodb_rows_read'), filas_escritas: Math.round((d('Innodb_rows_inserted') + d('Innodb_rows_updated') + d('Innodb_rows_deleted')) / seg * 10) / 10,
     bloqueos: d('Innodb_row_lock_waits'), bloqueo_ms: d('Innodb_row_lock_time'), tablas_bloqueadas: d('Table_locks_waited'),
@@ -96,6 +103,7 @@ function muestrear() {
     hilos: stPrev?.Threads_running ?? null,
     conectados: stPrev?.Threads_connected ?? null,
     cache: tasasBd?.cache ?? null,
+    tmp: tasasBd?.tmp_n ?? null, tmp_disco: tasasBd?.tmp_disco_n ?? null,
     consulta_ms: bm?.n ? Math.round(bm.ms / bm.n * 10) / 10 : null,
   });
   loop.reset();
@@ -217,7 +225,7 @@ async function baseDeDatos() {
     // Sin las migraciones del arranque (CREATE/ALTER…, revisar la estructura): no son parte del uso normal
     const lista = [...med.sql.entries()].filter(([sql]) => !/^(CREATE|ALTER|DROP|SHOW|SET|RENAME)\b/i.test(sql) && !/INFORMATION_SCHEMA/i.test(sql)).map(([sql, x]) => ({ sql, n: x.n, prom: Math.round(x.ms / x.n * 10) / 10, max: Math.round(x.max), total: Math.round(x.ms), err: x.err }));
     bd.app = {
-      desde: med.desde, por_minuto, pool: pool.estadoPool?.(),
+      desde: med.desde, por_minuto, pool: pool.estadoPool?.(), ultimas_lentas: [...(med.lentas || [])].reverse(),
       lentas: [...lista].sort((a, b) => b.prom - a.prom).slice(0, 12),
       costosas: [...lista].sort((a, b) => b.total - a.total).slice(0, 12),
       frecuentes: [...lista].sort((a, b) => b.n - a.n).slice(0, 12),
@@ -226,9 +234,11 @@ async function baseDeDatos() {
 
   // Consultas corriendo ahora mismo
   try {
-    const pl = await qBd(`SELECT ID AS id, USER AS usuario, COMMAND AS comando, TIME AS segundos, STATE AS estado, INFO AS consulta
-      FROM information_schema.PROCESSLIST WHERE COMMAND NOT IN ('Sleep','Daemon','Binlog Dump') AND USER <> 'system user' AND ID <> CONNECTION_ID() ORDER BY TIME DESC LIMIT 15`);
-    bd.en_curso = pl.map(p => ({ id: p.id, usuario: p.usuario, comando: p.comando, segundos: Number(p.segundos), estado: p.estado, consulta: sinValores(p.consulta) }));
+    // SHOW FULL PROCESSLIST y no information_schema.PROCESSLIST: esa crea una tabla temporal en disco cada vez
+    const pl = (await qBd('SHOW FULL PROCESSLIST'))
+      .filter(p => !['Sleep', 'Daemon', 'Binlog Dump'].includes(p.Command) && p.User !== 'system user' && !/^SHOW FULL PROCESSLIST/i.test(p.Info || ''))
+      .sort((a, b) => Number(b.Time) - Number(a.Time)).slice(0, 15);
+    bd.en_curso = pl.map(p => ({ id: p.Id, usuario: p.User, comando: p.Command, segundos: Number(p.Time), estado: p.State, consulta: sinValores(p.Info) }));
   } catch {}
 
   // Lo que MySQL acumuló por forma de consulta (si performance_schema está prendido)
@@ -250,6 +260,7 @@ async function baseDeDatos() {
     const n = v => Number(v || 0);
     bd.tamano = t.reduce((s, x) => s + n(x.datos) + n(x.indices), 0);
     bd.tablas = t.length;
+    bd.sin_uso = t.filter(x => !tablaEnUso(x.tabla)).map(x => ({ tabla: x.tabla, filas: n(x.filas), bytes: n(x.datos) + n(x.indices) }));
     bd.pesadas = t.slice(0, 10).map(x => ({ tabla: x.tabla, filas: n(x.filas), datos: n(x.datos), indices: n(x.indices), bytes: n(x.datos) + n(x.indices), libre: n(x.libre) }));
   } catch {}
   return bd;
@@ -272,6 +283,7 @@ async function estado() {
       host: os.hostname(), so: `${os.type()} ${os.release()}`, desde_s: Math.round(os.uptime()),
       cpus: cpus.length, modelo: cpus[0]?.model?.trim() || '', carga: os.loadavg(),
       cpu: muestras.at(-1)?.cpu ?? null, mem_total: m.total, mem_disponible: m.disponible, discos: discos(),
+      mem_cache: m.cache ?? null, swap_total: m.swap_total ?? null, swap_usado: m.swap_usado ?? null,
     },
     node: {
       pid: process.pid, version: process.version, desde_s: Math.round((Date.now() - ARRANQUE) / 1000),
@@ -289,4 +301,45 @@ async function estado() {
   return datos;
 }
 
-module.exports = { medirPeticiones, estado };
+// ── Tablas que el código ya no usa ───────────────────────────────
+// Una tabla está en uso si su nombre aparece en algún .js del backend. Se lee
+// el código una vez; es lo que había al arrancar el proceso.
+let _codigo = null;
+function codigoBackend() {
+  if (_codigo) return _codigo;
+  const partes = [];
+  const recorrer = dir => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (['node_modules', 'uploads', 'respaldos', '.git'].includes(e.name)) continue;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) recorrer(p);
+      else if (e.name.endsWith('.js')) partes.push(fs.readFileSync(p, 'utf8'));
+    }
+  };
+  recorrer(__dirname);
+  return (_codigo = partes.join('\n'));
+}
+function tablaEnUso(tabla) {
+  const esc = String(tabla).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('(^|[^A-Za-z0-9_])' + esc + '([^A-Za-z0-9_]|$)', 'i').test(codigoBackend());
+}
+
+// Borra una tabla que el código no usa. Antes guarda todas sus filas en
+// backend/respaldos/tablas/<tabla>-<fecha>.json para poder recuperarlas.
+async function borrarTablaSinUso(tabla) {
+  const { rows: existe } = await pool.query(`SELECT TABLE_NAME AS t FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?`, [tabla], { silent: true, medir: false });
+  if (!existe.length) { const e = new Error('Esa tabla no existe'); e.status = 404; throw e; }
+  if (tablaEnUso(tabla)) { const e = new Error('El código todavía usa esa tabla: no se puede borrar desde aquí'); e.status = 400; throw e; }
+  const nombre = existe[0].t;
+  const filas = await qBd(`SELECT * FROM \`${nombre}\``);
+  const [{ 'Create Table': crear } = {}] = await qBd(`SHOW CREATE TABLE \`${nombre}\``).catch(() => [{}]);
+  const dir = path.join(__dirname, 'respaldos', 'tablas');
+  fs.mkdirSync(dir, { recursive: true });
+  const archivo = path.join(dir, `${nombre}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
+  fs.writeFileSync(archivo, JSON.stringify({ tabla: nombre, fecha: new Date().toISOString(), crear: crear || null, filas }, null, 1));
+  await qBd(`DROP TABLE \`${nombre}\``);
+  _cache = null;
+  return { tabla: nombre, filas: filas.length, respaldo: path.relative(path.join(__dirname, '..'), archivo) };
+}
+
+module.exports = { medirPeticiones, estado, borrarTablaSinUso };

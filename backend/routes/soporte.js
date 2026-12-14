@@ -57,10 +57,10 @@ async function _ddl(sql) {
 }
 async function _addCol(table, col, definition) {
   try {
-    const { rows } = await pool.query(
-      `SELECT COUNT(*) AS n FROM information_schema.COLUMNS
-        WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=?`, [table, col]);
-    if (!rows[0] || Number(rows[0].n) === 0) await pool.query(`ALTER TABLE ${table} ADD COLUMN ${definition}`);
+    if (!(await pool.columnaExiste(table, col))) {
+      await pool.query(`ALTER TABLE ${table} ADD COLUMN ${definition}`);
+      pool.columnaAgregada(table, col);
+    }
   } catch (e) { console.error(`soporte addCol ${table}.${col}:`, e.message); }
 }
 

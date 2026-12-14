@@ -1,6 +1,7 @@
 node_modules/
 backend/.env
 backend/uploads/
+backend/respaldos/
 *.log
 .env
 .claude/
