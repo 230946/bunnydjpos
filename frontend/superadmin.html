@@ -92,6 +92,18 @@ tr:hover td{background:var(--bg2)}
 .tipo-mini{background:var(--amber-l);color:var(--amber-d)}
 .tipo-pel{background:var(--purple-l);color:var(--purple-d)}
 .tipo-bar{background:var(--green-l);color:var(--green-d)}
+.tipos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding:14px 16px 16px}
+.tipo-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg)}
+.tipo-row.off{opacity:.65;border-style:dashed}
+.tipo-row b{font-size:13px;display:block}
+.tipo-row small{font-size:11px;color:var(--text2)}
+.tsw{position:relative;width:40px;height:22px;flex-shrink:0;cursor:pointer}
+.tsw input{opacity:0;width:0;height:0;position:absolute}
+.tsw span{position:absolute;inset:0;background:var(--border2);border-radius:22px;transition:.15s}
+.tsw span::after{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+.tsw input:checked+span{background:var(--green)}
+.tsw input:checked+span::after{transform:translateX(18px)}
+.tsw input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
 
 /* ── MODAL ── */
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100}
@@ -397,6 +409,13 @@ tr:hover td{background:var(--bg2)}
 
       <!-- NEGOCIOS -->
       <div class="panel" id="panel-negocios">
+        <div class="table-wrap" style="margin-bottom:16px">
+          <div class="table-header">
+            <h3>Tipos de negocio</h3>
+            <span style="font-size:11px;color:var(--text2)">Un tipo apagado no deja entrar a su personal, no se puede crear y no sale en la página de inicio. Los datos no se borran: préndelo cuando quieras.</span>
+          </div>
+          <div class="tipos-grid" id="tipos-grid">Cargando…</div>
+        </div>
         <div class="table-wrap">
           <div class="table-header">
             <h3>Todos los negocios</h3>
@@ -916,7 +935,7 @@ function showPanel(p,btn){
   if(btn) btn.classList.add('active');
   const titles={dashboard:'Dashboard',negocios:'Negocios',usuarios:'Usuarios',establecimientos:'Por establecimiento',facturacion:'Facturación',planes:'Planes & Licencias',actividad:'Log de actividad',contratos:'Contratos',damacore:'Empresas DAMACore (ERP · CRM)',docs:'Documentación técnica'};
   document.getElementById('topbar-title').textContent=titles[p]||p;
-  if(p==='negocios') loadNegocios();
+  if(p==='negocios'){ loadNegocios(); loadTipos(); }
   if(p==='usuarios') loadUsuarios();
   if(p==='establecimientos') loadEstablecimientos();
   if(p==='facturacion') loadReportes();
@@ -1229,6 +1248,34 @@ async function loadDashboard(){
 
 // ── Negocios ──────────────────────────────────────────────────
 let negociosCache = [];
+let tiposCache = [];
+async function loadTipos(){
+  const box = document.getElementById('tipos-grid');
+  try {
+    tiposCache = await api('/superadmin/tipos');
+    box.innerHTML = tiposCache.map(t => `
+      <div class="tipo-row${t.activo?'':' off'}">
+        <div><b>${t.nombre}</b><small>${t.activo?'Encendido':'Apagado'} · ${t.activos.length} negocio${t.activos.length===1?'':'s'} activo${t.activos.length===1?'':'s'}</small></div>
+        <label class="tsw" title="${t.activo?'Apagar':'Prender'} ${t.nombre}">
+          <input type="checkbox" ${t.activo?'checked':''} onchange="cambiarTipoNegocio('${t.id}',this)" aria-label="${t.nombre}"><span></span>
+        </label>
+      </div>`).join('');
+  } catch(e) { box.textContent = 'No se pudieron cargar los tipos: ' + e.message; }
+}
+async function cambiarTipoNegocio(id, chk){
+  const t = tiposCache.find(x => x.id === id); const activo = chk.checked;
+  if(!activo){
+    const lista = t.activos.length ? `\n\nEstos negocios quedarán sin servicio hasta que lo vuelvas a prender:\n• ${t.activos.join('\n• ')}` : '';
+    if(!confirm(`¿Apagar ${t.nombre}?${lista}`)){ chk.checked = true; return; }
+  }
+  chk.disabled = true;
+  try {
+    await api(`/superadmin/tipos/${id}`, { method:'PUT', body: JSON.stringify({ activo }) });
+    showToast(`${t.nombre} ${activo?'prendido':'apagado'}`);
+  } catch(e) { chk.checked = !activo; alert(e.message); }
+  loadTipos();
+}
+
 async function loadNegocios(){
   try {
     const data = await api('/superadmin/negocios');
@@ -1326,7 +1373,13 @@ function openNegocioModal(id){
   document.getElementById('neg-modal-title').textContent = id ? 'Editar negocio' : 'Nuevo negocio';
   const n = id ? negociosCache.find(x => x.id === id) : null;
   document.getElementById('neg-nombre').value  = n?.nombre       || '';
-  document.getElementById('neg-tipo').value    = n?.tipo         || 'restaurante';
+  document.querySelectorAll('#neg-tipo option').forEach(o => {
+    const t = tiposCache.find(x => x.id === o.value);
+    const apagado = t && !t.activo && o.value !== n?.tipo;
+    o.disabled = !!apagado;
+    o.textContent = o.textContent.replace(/ \(apagado\)$/, '') + (apagado ? ' (apagado)' : '');
+  });
+  document.getElementById('neg-tipo').value    = n?.tipo         || (tiposCache.find(x => x.activo)?.id || 'restaurante');
   document.getElementById('neg-nit').value     = n?.nit          || '';
   document.getElementById('neg-ciudad').value  = n?.ciudad       || '';
   document.getElementById('neg-tel').value     = n?.telefono     || '';

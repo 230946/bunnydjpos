@@ -1522,5 +1522,14 @@ footer{padding:44px 0 60px;border-top:1px solid var(--line-soft);margin-top:20px
   if(fin) new IntersectionObserver(function(e){finVisible=e[0].isIntersecting;pintar()}).observe(fin);
 })();
 </script>
+<script>
+// Tipos de negocio que el superadmin apagó: no se ofrecen en la página
+fetch('/api/publico/tipos-apagados').then(r => r.ok ? r.json() : []).then(tipos => {
+  (tipos || []).forEach(t => {
+    if (!/^[a-z]+$/.test(t)) return;
+    document.querySelectorAll('.quick-card[href="#' + t + '"], .vcard#' + t + ', a[href="#' + t + '"]').forEach(el => { el.hidden = true; el.style.display = 'none'; });
+  });
+}).catch(() => {});
+</script>
 </body>
 </html>

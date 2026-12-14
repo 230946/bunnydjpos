@@ -10,6 +10,7 @@
  */
 const jwt = require('jsonwebtoken');
 const { pool } = require('../db');
+const { tipoApagado, mensajeApagado } = require('../tipos-negocio');
 
 // Cada cambio de contraseña sube usuarios.token_version: los tokens emitidos
 // antes (o sin "tv", de antes de existir la columna, que valen como 0) dejan de
@@ -44,14 +45,19 @@ async function authMiddleware(req, res, next) {
     if (payload.negocio_id) {
       try {
         const { rows } = await pool.query(
-          `SELECT moneda, zona_horaria FROM negocios WHERE id=? LIMIT 1`,
+          `SELECT moneda, zona_horaria, tipo FROM negocios WHERE id=? LIMIT 1`,
           [payload.negocio_id]
         );
         if (rows[0]) {
           req.user.moneda = rows[0].moneda || 'COP';
           req.user.zona_horaria = rows[0].zona_horaria || 'America/Bogota';
+          req.user.tipo_negocio = rows[0].tipo;
         }
       } catch { /* negocio sin fila / columnas aún no migradas: se mantienen los defaults */ }
+    }
+    // Tipo de negocio apagado por el superadmin: su personal queda fuera
+    if (!payload.es_superadmin && await tipoApagado(req.user.tipo_negocio)) {
+      return res.status(401).json({ error: mensajeApagado(req.user.tipo_negocio), servicio_apagado: true });
     }
     const bloqueo = await bloqueoFueraDeTurno(req.user).catch(() => null);
     if (bloqueo) return res.status(401).json({ error: bloqueo, fuera_de_turno: true });

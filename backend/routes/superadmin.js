@@ -15,6 +15,7 @@ const { pool, ph } = require('../db');
 const { authMiddleware, superadminOnly } = require('../middleware/auth');
 const { maestroOnly, cargarCuenta } = require('../middleware/cuentas');
 const { enviarAvisoClaveCambiada } = require('../mailer');
+const { TIPOS, nombreTipo, tiposApagados, tipoApagado, cambiarTipo } = require('../tipos-negocio');
 const multer  = require('multer');
 const path    = require('path');
 
@@ -145,10 +146,38 @@ router.get('/negocios', async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+// ── Tipos de negocio: apagar / prender ─────────────────────────
+router.get('/tipos', async (_, res) => {
+  try {
+    const apagados = await tiposApagados();
+    const { rows } = await pool.query(
+      `SELECT tipo, nombre, activo FROM negocios ORDER BY nombre`);
+    res.json(TIPOS.map(t => {
+      const negs = rows.filter(r => r.tipo === t.id);
+      return { ...t, activo: !apagados.has(t.id), total: negs.length,
+        activos: negs.filter(n => n.activo).map(n => n.nombre) };
+    }));
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+router.put('/tipos/:tipo', async (req, res) => {
+  try {
+    const tipo = req.params.tipo;
+    if (!TIPOS.some(t => t.id === tipo)) return res.status(404).json({ error: 'Tipo de negocio desconocido' });
+    const activo = !!req.body.activo;
+    await cambiarTipo(tipo, activo);
+    logAct(null, null, req.user?.id, req.user?.nombre, activo ? 'tipo_prendido' : 'tipo_apagado',
+      `${nombreTipo(tipo)} ${activo ? 'prendido' : 'apagado'}`, req.ip);
+    res.json({ ok: true, tipo, activo });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 router.post('/negocios', async (req, res) => {
   try {
     const { nombre, tipo='restaurante', nit, direccion, ciudad, telefono, email, departamento, idiomas, color_primario, moneda, zona_horaria } = req.body;
     if (!nombre) return res.status(400).json({ error: 'nombre requerido' });
+    if (await tipoApagado(tipo))
+      return res.status(400).json({ error: `El tipo ${nombreTipo(tipo)} está apagado. Préndelo en Negocios → Tipos de negocio para crear uno.` });
     const id = uuid();
     const idiomasStr = Array.isArray(idiomas) ? JSON.stringify(idiomas) : (idiomas || '["es"]');
     await pool.query(
@@ -178,6 +207,11 @@ router.post('/negocios', async (req, res) => {
 router.put('/negocios/:id', async (req, res) => {
   try {
     const { nombre, tipo, nit, direccion, ciudad, telefono, email, activo, departamento, idiomas, color_primario, moneda, zona_horaria } = req.body;
+    if (await tipoApagado(tipo)) {
+      const { rows: act } = await pool.query(`SELECT tipo FROM negocios WHERE id=?`, [req.params.id]);
+      if (act[0] && act[0].tipo !== tipo)
+        return res.status(400).json({ error: `El tipo ${nombreTipo(tipo)} está apagado. Préndelo en Negocios → Tipos de negocio para pasar este negocio a ese tipo.` });
+    }
     const idiomasStr = Array.isArray(idiomas) ? JSON.stringify(idiomas) : (idiomas || '["es"]');
     await pool.query(
       `UPDATE negocios SET nombre=?,tipo=?,nit=?,direccion=?,ciudad=?,telefono=?,email=?,activo=?,departamento=?,idiomas=?,color_primario=?,moneda=?,zona_horaria=?,actualizado=NOW()
