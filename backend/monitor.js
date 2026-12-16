@@ -154,8 +154,29 @@ async function procesosPm2() {
     return JSON.parse(out.slice(out.indexOf('['))).map(p => ({
       nombre: p.name, pid: p.pid, estado: p.pm2_env?.status, cpu: p.monit?.cpu ?? 0, memoria: p.monit?.memory ?? 0,
       desde: p.pm2_env?.pm_uptime || null, reinicios: p.pm2_env?.restart_time ?? 0,
+      // Este mismo servidor: si se apaga se cae el panel, así que solo se puede reiniciar
+      propio: p.pid === process.pid || (process.env.pm_id != null && String(p.pm_id) === String(process.env.pm_id)),
     }));
   } catch { return null; }
+}
+
+// Apagar / prender / reiniciar una app de pm2 (solo las que pm2 lista)
+async function accionPm2(nombre, accion) {
+  if (!['stop', 'start', 'restart'].includes(accion)) { const e = new Error('Acción inválida'); e.status = 400; throw e; }
+  const lista = await procesosPm2();
+  if (!lista) { const e = new Error('No se pudo leer pm2 en este equipo'); e.status = 500; throw e; }
+  const app = lista.find(p => p.nombre === nombre);
+  if (!app) { const e = new Error('Esa app no está en pm2'); e.status = 404; throw e; }
+  if (app.propio && accion === 'stop') { const e = new Error('Esta es la app del propio panel: si se apaga, el panel se cae. Solo se puede reiniciar.'); e.status = 400; throw e; }
+  if (app.propio && accion === 'restart') {
+    // Responder primero: el reinicio corta este mismo proceso
+    setTimeout(() => execFile(binPm2(), ['restart', nombre], { windowsHide: true }, () => {}), 800);
+    return { nombre, accion, diferido: true };
+  }
+  const out = await new Promise(ok => execFile(binPm2(), [accion, nombre], { timeout: 20000, windowsHide: true }, (e, o, err) => ok({ e, err })));
+  if (out.e) { const e = new Error('pm2 no pudo: ' + String(out.err || out.e.message).trim().split('\n').pop()); e.status = 500; throw e; }
+  _cache = null;
+  return { nombre, accion };
 }
 // Procesos del sistema que más consumen. Solo el nombre del programa: los
 // argumentos pueden llevar claves.
@@ -342,4 +363,4 @@ async function borrarTablaSinUso(tabla) {
   return { tabla: nombre, filas: filas.length, respaldo: path.relative(path.join(__dirname, '..'), archivo) };
 }
 
-module.exports = { medirPeticiones, estado, borrarTablaSinUso };
+module.exports = { medirPeticiones, estado, borrarTablaSinUso, accionPm2 };

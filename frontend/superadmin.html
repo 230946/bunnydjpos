@@ -551,7 +551,7 @@ tr:hover td{background:var(--bg2)}
         <div class="sv-tiles" id="sv-tiles"></div>
         <div class="sv-charts" id="sv-charts"></div>
         <div class="sv-tablas">
-          <div class="table-wrap"><div class="table-header"><h3>Procesos de la aplicación (pm2)</h3></div><div id="sv-pm2"></div></div>
+          <div class="table-wrap"><div class="table-header"><h3>Apps del servidor (pm2)</h3></div><div id="sv-pm2"></div></div>
           <div class="table-wrap"><div class="table-header"><h3>Procesos del servidor que más consumen</h3></div><div id="sv-procesos"></div></div>
           <div class="table-wrap sv-ancha"><div class="table-header"><h3>Rutas más lentas</h3><span style="font-size:11px;color:var(--text2)">desde que arrancó el proceso</span></div><div id="sv-rutas"></div></div>
         </div>
@@ -568,6 +568,19 @@ tr:hover td{background:var(--bg2)}
           <div class="table-wrap sv-ancha"><div class="table-header"><h3>Según MySQL</h3><span style="font-size:11px;color:var(--text2)">performance_schema · filas revisadas y uso de índices</span></div><div id="sv-bd-mysql"></div></div>
           <div class="table-wrap sv-ancha"><div class="table-header"><h3>Tablas que el código ya no usa</h3><span style="font-size:11px;color:var(--text2)">el código publicado no las menciona · ojo: pueden ser de un módulo que aún no publicas · al borrar se guarda un respaldo</span></div><div id="sv-bd-sinuso"></div></div>
           <div class="table-wrap sv-ancha"><div class="table-header"><h3>Tablas más pesadas</h3><span style="font-size:11px;color:var(--text2)" id="sv-bd-total"></span></div><div id="sv-tablas"></div></div>
+        </div>
+        <h3 class="sv-h">Espacio en disco</h3>
+        <div class="sv-head" style="margin-bottom:12px">
+          <div class="sv-hsub" style="margin:0" id="sv-dk-info">Se revisa al abrir el panel.</div>
+          <button class="btn btn-outline btn-sm" id="sv-dk-btn" onclick="cargarDisco(true)">↻ Revisar de nuevo</button>
+        </div>
+        <div class="sv-tiles" id="sv-dk-tiles"></div>
+        <div class="sv-tablas">
+          <div class="table-wrap sv-ancha"><div class="table-header"><h3>Imágenes que nadie usa</h3><span style="font-size:11px;color:var(--text2)">ninguna tabla ni página las menciona · las de menos de un día no salen · se mueven a respaldo, no se borran</span></div><div id="sv-dk-img"></div></div>
+          <div class="table-wrap"><div class="table-header"><h3>Registros de la aplicación (pm2)</h3></div><div id="sv-dk-logs"></div></div>
+          <div class="table-wrap"><div class="table-header"><h3>Respaldos</h3><span style="font-size:11px;color:var(--text2)">imágenes movidas y tablas borradas</span></div><div id="sv-dk-lotes"></div></div>
+          <div class="table-wrap sv-ancha"><div class="table-header"><h3>Paquetes de subidas anteriores</h3><span style="font-size:11px;color:var(--text2)">.tar.gz en las carpetas personales y /tmp · se borran del todo</span></div><div id="sv-dk-paq"></div></div>
+          <div class="table-wrap sv-ancha"><div class="table-header"><h3>Otras carpetas</h3></div><div id="sv-dk-otros"></div></div>
         </div>
       </div>
 
@@ -1037,6 +1050,7 @@ function _svTile(titulo, val, sub, pct, nivel){
 
 function initServidor(){
   cargarServidor();
+  cargarDisco(false);
   clearInterval(SV.timer);
   SV.timer = setInterval(() => {
     const activo = document.getElementById('panel-servidor').classList.contains('active');
@@ -1094,12 +1108,13 @@ function pintarServidor(d){
 
   const pm2 = d.pm2;
   document.getElementById('sv-pm2').innerHTML = !pm2 ? '<div class="sv-nota">No se pudo leer pm2 en este equipo (en el servidor de producción sí aparece).</div>' :
-    `<table><thead><tr><th>Proceso</th><th>Estado</th><th class="n">CPU</th><th class="n">Memoria</th><th class="n">Activo hace</th><th class="n">Reinicios</th></tr></thead><tbody>${
+    `<table><thead><tr><th>Proceso</th><th>Estado</th><th class="n">CPU</th><th class="n">Memoria</th><th class="n">Activo hace</th><th class="n">Reinicios</th><th></th></tr></thead><tbody>${
       pm2.map(p => { const ok = p.estado==='online';
         return `<tr><td><b>${_svE(p.nombre)}</b> <span style="color:var(--text2)">pid ${_svE(p.pid)}</span></td>
         <td><span class="sv-est ${ok?'ok':'mal'}" style="margin:0">${ok?'● En línea':'▲ '+_svE(p.estado)}</span></td>
         <td class="n">${_svNum(p.cpu,1)} %</td><td class="n">${_svBytes(p.memoria)}</td>
-        <td class="n">${p.desde?_svDur((d.ahora-p.desde)/1000):'—'}</td><td class="n">${_svNum(p.reinicios)}</td></tr>`; }).join('')}</tbody></table>`;
+        <td class="n">${p.desde?_svDur((d.ahora-p.desde)/1000):'—'}</td><td class="n">${_svNum(p.reinicios)}</td>
+        <td class="n" style="white-space:nowrap">${_svPm2Btns(p)}</td></tr>`; }).join('')}</tbody></table>`;
 
   const pr = d.procesos;
   document.getElementById('sv-procesos').innerHTML = !pr ? '<div class="sv-nota">Solo disponible en el servidor Linux.</div>' :
@@ -1133,6 +1148,131 @@ async function borrarTablaSinUso(tabla, filas){
     alert(`Tabla «${r.tabla}» borrada (${r.filas} filas).\nRespaldo: ${r.respaldo}`);
     cargarServidor();
   } catch(e) { alert(e.message); }
+}
+// ── Apps de pm2: apagar / prender / reiniciar ──
+function _svPm2Btns(p){
+  const b = (txt, acc, rojo) => `<button class="btn btn-outline btn-sm" style="font-size:11px;padding:3px 8px${rojo?';color:var(--red)':''}" onclick="accionPm2('${_svE(p.nombre)}','${acc}',${p.propio?1:0})">${txt}</button>`;
+  if (p.propio) return `<span style="font-size:11px;color:var(--text2)" title="Es la app de este panel: si se apaga, el panel se cae">este panel</span> ${b('↻ Reiniciar','restart')}`;
+  return p.estado === 'online' ? `${b('↻ Reiniciar','restart')} ${b('⏻ Apagar','stop',true)}` : b('▶ Prender','start');
+}
+async function accionPm2(nombre, accion, propio){
+  const txt = { stop: 'APAGAR', start: 'PRENDER', restart: 'REINICIAR' }[accion];
+  const extra = accion === 'stop' ? '\n\nMientras esté apagada, su página no abre para nadie.'
+    : propio ? '\n\nEs la app de este mismo panel: se va a desconectar unos segundos y vuelve sola.'
+    : accion === 'restart' ? '\n\nQueda unos segundos sin responder.' : '';
+  if (!confirm(`¿${txt} la app «${nombre}»?${extra}`)) return;
+  try {
+    await api(`/superadmin/servidor/pm2/${encodeURIComponent(nombre)}/${accion}`, { method: 'POST', body: '{}' });
+    showToast(`«${nombre}» ${ {stop:'apagada', start:'prendida', restart:'reiniciándose'}[accion] }`);
+    setTimeout(cargarServidor, propio ? 6000 : 1500);
+  } catch(e) { alert(e.message); }
+}
+
+// ── Espacio en disco (se revisa al abrir el panel o con el botón, no cada 5 s) ──
+function borrarPaquete(i){
+  const p = (window._svPaq || [])[i]; if (!p) return;
+  if (!confirm(`¿Borrar el paquete «${p.nombre}» (${_svBytes(p.bytes)})?\n\n${p.ruta}\n\nNo se puede deshacer.`)) return;
+  _svDiscoAccion('/superadmin/servidor/disco/paquetes/borrar', { rutas: [p.ruta] }, r => r.archivos ? `Paquete borrado (${_svBytes(r.bytes)} liberados)` : 'No se pudo borrar (sin permiso)');
+}
+function borrarPaquetesViejos(){
+  const viejos = (window._svPaq || []).filter(p => p.borrable && Date.now() - p.fecha > 7 * 86400000);
+  if (!viejos.length) { alert('No hay paquetes de más de 7 días que se puedan borrar desde aquí.'); return; }
+  const tot = viejos.reduce((a, p) => a + p.bytes, 0);
+  if (!confirm(`¿Borrar ${viejos.length} paquete${viejos.length===1?'':'s'} de más de 7 días (${_svBytes(tot)})?\n\n${viejos.map(p => p.ruta).join('\n')}\n\nNo se puede deshacer.`)) return;
+  _svDiscoAccion('/superadmin/servidor/disco/paquetes/borrar', { rutas: viejos.map(p => p.ruta) }, r => `${r.archivos} paquetes borrados (${_svBytes(r.bytes)} liberados)`);
+}
+async function cargarDisco(forzar){
+  const btn = document.getElementById('sv-dk-btn'), info = document.getElementById('sv-dk-info');
+  btn.disabled = true; info.textContent = 'Revisando el disco…';
+  try { pintarDisco(await api('/superadmin/servidor/disco' + (forzar ? '?forzar=1' : ''))); }
+  catch(e) { info.textContent = 'No se pudo revisar: ' + e.message; }
+  finally { btn.disabled = false; }
+}
+async function _svDiscoAccion(url, body, msg){
+  try {
+    const r = await api(url, { method:'POST', body: JSON.stringify(body || {}) });
+    showToast(msg(r));
+    cargarDisco(true);
+  } catch(e) { alert(e.message); }
+}
+function moverImagenesSinUso(n, bytes){
+  if (!confirm(`Mover ${n} imagen${n===1?'':'es'} (${_svBytes(bytes)}) a respaldo?\n\nSalen de la carpeta de imágenes pero se guardan en backend/respaldos/uploads. Si alguna hacía falta, la devuelves con "Devolver" en Respaldos.`)) return;
+  _svDiscoAccion('/superadmin/servidor/disco/imagenes/mover', {}, r => `${r.archivos} imágenes movidas a respaldo (${_svBytes(r.bytes)})`);
+}
+function devolverLote(lote){
+  if (!confirm(`Devolver las imágenes del respaldo «${lote}» a su carpeta?`)) return;
+  _svDiscoAccion(`/superadmin/servidor/disco/lotes/${encodeURIComponent(lote)}/devolver`, {}, r => `${r.archivos} imágenes devueltas`);
+}
+function borrarLote(lote, n, bytes){
+  const t = prompt(`Vas a BORRAR para siempre el respaldo «${lote}»: ${n} imágenes (${_svBytes(bytes)}).\nDespués no se pueden devolver.\n\nPara confirmar escribe BORRAR:`);
+  if (t == null) return;
+  if (t.trim().toUpperCase() !== 'BORRAR') { alert('No se borró nada.'); return; }
+  _svDiscoAccion(`/superadmin/servidor/disco/lotes/${encodeURIComponent(lote)}/borrar`, { confirmar: 'BORRAR' }, r => `Respaldo borrado (${_svBytes(r.bytes)} liberados)`);
+}
+function vaciarLogs(bytes){
+  if (!confirm(`Vaciar los registros de pm2 (${_svBytes(bytes)})?\n\nSe pierde el historial de mensajes y errores de la aplicación; la aplicación sigue funcionando y vuelve a escribir desde cero.`)) return;
+  _svDiscoAccion('/superadmin/servidor/disco/logs/vaciar', {}, r => `Registros vaciados (${_svBytes(r.bytes)} liberados)`);
+}
+function limpiarNpm(){
+  if (!confirm('Limpiar la caché de npm?\n\nSon copias de paquetes descargados. No afecta la aplicación; el próximo deploy puede tardar un poco más.')) return;
+  _svDiscoAccion('/superadmin/servidor/disco/npm/limpiar', {}, r => `Caché de npm limpia (${_svBytes(r.bytes)} liberados)`);
+}
+function pintarDisco(d){
+  const fecha = new Date(d.ahora).toLocaleTimeString('es-CO', { hour:'numeric', minute:'2-digit' });
+  document.getElementById('sv-dk-info').textContent = `Revisado a las ${fecha}. Cada revisión recorre las carpetas y la base de datos, por eso no es automática.`;
+  const dk = d.disco, usado = dk ? dk.total - dk.libre : null, pct = dk ? usado / dk.total * 100 : null;
+  const btn = (txt, fn, rojo) => `<button class="btn btn-outline btn-sm" style="font-size:11px;padding:3px 9px${rojo?';color:var(--red)':''}" onclick="${fn}">${txt}</button>`;
+  const up = d.uploads || {}, npm = d.npm, rs = d.respaldos;
+  document.getElementById('sv-dk-tiles').innerHTML = [
+    dk ? _svTile('Disco', _svNum(pct, 1) + ' %', `${_svBytes(usado)} de ${_svBytes(dk.total)} · libres ${_svBytes(dk.libre)}`, pct, _svNivel(pct, 80, 90)) : '',
+    _svTile('Imágenes subidas', _svBytes(up.bytes), `${_svNum(up.archivos || 0)} archivos`),
+    _svTile('Imágenes sin uso', _svBytes(d.sin_uso_bytes), `${_svNum(d.sin_uso.length)} archivo${d.sin_uso.length===1?'':'s'} que se pueden mover`),
+    _svTile('Registros de pm2', _svBytes(d.logs_bytes), `${d.logs.length} archivo${d.logs.length===1?'':'s'}`, null, _svNivel(d.logs_bytes / 1048576, 100, 500)),
+    _svTile('Respaldos', _svBytes(rs?.bytes || 0), `${d.lotes.length} lote${d.lotes.length===1?'':'s'} de imágenes · tablas ${_svBytes(d.respaldo_tablas?.bytes || 0)}`),
+    npm ? _svTile('Caché de npm', _svBytes(npm.bytes), `${_svNum(npm.archivos)} archivos`) : '',
+    _svTile('Paquetes .tar.gz', _svBytes(d.paquetes_bytes), `${d.paquetes.length} archivo${d.paquetes.length===1?'':'s'} de subidas anteriores`),
+  ].join('');
+
+  const pq = window._svPaq = d.paquetes;
+  document.getElementById('sv-dk-paq').innerHTML = !pq.length
+    ? '<div class="sv-nota">No hay paquetes .tar.gz de subidas anteriores.</div>'
+    : `<table><thead><tr><th>Paquete</th><th>Fecha</th><th class="n">Tamaño</th><th></th></tr></thead><tbody>${
+      pq.map((p, i) => `<tr><td><code>${_svE(p.ruta)}</code></td><td style="white-space:nowrap">${new Date(p.fecha).toLocaleDateString('es-CO')}</td><td class="n">${_svBytes(p.bytes)}</td>
+        <td class="n">${p.borrable ? btn('🗑️ Borrar…', `borrarPaquete(${i})`, true) : '<span style="font-size:11px;color:var(--text2)" title="Es de otro usuario del servidor: bórralo por SSH">sin permiso</span>'}</td></tr>`).join('')}</tbody></table>
+      <div class="sv-nota" style="text-align:right">${btn('🧹 Borrar los de más de 7 días…', 'borrarPaquetesViejos()', true)}</div>`;
+
+  const si = d.sin_uso, MAX = 100;
+  document.getElementById('sv-dk-img').innerHTML = !si.length
+    ? '<div class="sv-nota">Todas las imágenes subidas están en uso.</div>'
+    : `<div class="sv-nota" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <span>${_svNum(si.length)} imágenes · ${_svBytes(d.sin_uso_bytes)}. Revisa algunas antes: si son de un módulo que aún no publicas (por ejemplo hotel o tienda), no las muevas.</span>
+        ${btn('📦 Mover todas a respaldo…', `moverImagenesSinUso(${si.length}, ${d.sin_uso_bytes})`, true)}</div>
+      <table><thead><tr><th>Imagen</th><th>Archivo</th><th>Subida</th><th class="n">Tamaño</th></tr></thead><tbody>${
+      si.slice(0, MAX).map(x => `<tr><td><a href="/uploads/${encodeURIComponent(x.nombre)}" target="_blank" rel="noopener"><img src="/uploads/${encodeURIComponent(x.nombre)}" loading="lazy" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:6px;background:var(--bg3);display:block"></a></td>
+        <td><code>${_svE(x.nombre)}</code></td><td style="white-space:nowrap">${new Date(x.fecha).toLocaleDateString('es-CO')}</td><td class="n">${_svBytes(x.bytes)}</td></tr>`).join('')}</tbody></table>${
+      si.length > MAX ? `<div class="sv-nota">… y ${_svNum(si.length - MAX)} más (las más pesadas van primero).</div>` : ''}`;
+
+  document.getElementById('sv-dk-logs').innerHTML = !d.logs.length
+    ? '<div class="sv-nota">No se encontraron registros de pm2.</div>'
+    : `<table><thead><tr><th>Archivo</th><th class="n">Tamaño</th></tr></thead><tbody>${
+      d.logs.map(l => `<tr><td><code>${_svE(l.archivo)}</code></td><td class="n">${_svBytes(l.bytes)}</td></tr>`).join('')}</tbody></table>
+      <div class="sv-nota" style="text-align:right">${btn('🧹 Vaciar registros…', `vaciarLogs(${d.logs_bytes})`, true)}</div>`;
+
+  document.getElementById('sv-dk-lotes').innerHTML = (!d.lotes.length
+    ? '<div class="sv-nota">No hay imágenes en respaldo.</div>'
+    : `<table><thead><tr><th>Imágenes movidas el</th><th class="n">Archivos</th><th class="n">Tamaño</th><th></th></tr></thead><tbody>${
+      d.lotes.map(l => `<tr><td style="white-space:nowrap">${_svE(l.lote.replace(/^(\d{4}-\d\d-\d\d)T(\d\d)-(\d\d).*$/, '$1 $2:$3 UTC'))}</td><td class="n">${l.archivos}</td><td class="n">${_svBytes(l.bytes)}</td>
+        <td class="n" style="white-space:nowrap">${btn('↩ Devolver', `devolverLote('${_svE(l.lote)}')`)} ${btn('🗑️ Borrar…', `borrarLote('${_svE(l.lote)}', ${l.archivos}, ${l.bytes})`, true)}</td></tr>`).join('')}</tbody></table>`)
+    + (d.respaldo_tablas?.archivos ? `<div class="sv-nota">Respaldos de tablas borradas: ${d.respaldo_tablas.archivos} archivo${d.respaldo_tablas.archivos===1?'':'s'} (${_svBytes(d.respaldo_tablas.bytes)}) en <code>backend/respaldos/tablas</code>.</div>` : '');
+
+  const filas = [
+    ...(npm ? [{ nombre: 'Caché de npm (~/.npm)', bytes: npm.bytes, archivos: npm.archivos, accion: btn('🧹 Limpiar…', 'limpiarNpm()') }] : []),
+    ...d.otros.map(o => ({ ...o, accion: '<span style="color:var(--text2)">necesario</span>' })),
+  ];
+  document.getElementById('sv-dk-otros').innerHTML =
+    `<table><thead><tr><th>Carpeta</th><th class="n">Archivos</th><th class="n">Tamaño</th><th class="n"></th></tr></thead><tbody>${
+      filas.map(f => `<tr><td>${_svE(f.nombre)}</td><td class="n">${_svNum(f.archivos)}</td><td class="n">${_svBytes(f.bytes)}</td><td class="n">${f.accion}</td></tr>`).join('')}</tbody></table>
+    <div class="sv-nota">Lo del sistema (registros de Linux, paquetes descargados) necesita permisos de administrador, así que no se limpia desde aquí. Por SSH: <code>sudo journalctl --vacuum-size=50M</code> y <code>sudo apt clean && sudo apt autoremove</code>.</div>`;
 }
 function pintarBd(d){
   const bd = d.bd || {}, a = bd.ahora || {}, tt = bd.total || {}, app = bd.app || {};
