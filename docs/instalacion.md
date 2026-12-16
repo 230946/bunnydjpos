@@ -53,6 +53,13 @@ sudo systemctl status nginx
 
 **No** usar `pm2 update` ni `pm2 kill`: el 2026-11-20 tumbó djmpos.com y la tienda de Mary'Velas. Si PM2 queda caído:
 `sudo systemctl restart pm2-bunnyburgerdj`. El aviso «In-memory PM2 is out-of-date» es informativo y se ignora.
+### Desde el super admin, sin SSH
+
+- **🖥️ Servidor**: rendimiento de la máquina y de la base, consultas lentas, tablas que el código ya no usa (se borran con respaldo en `backend/respaldos/tablas`),
+  apps de pm2 con **Reiniciar · Apagar · Prender** (DJPOS solo se reinicia) y **Espacio en disco**: vaciar registros de pm2, limpiar la caché de npm,
+  borrar paquetes `.tar.gz` viejos (por ejemplo `~/plaza-anteriores`) y mover a respaldo las imágenes que nadie usa (`backend/respaldos/uploads`, se pueden devolver).
+- **📱 Apps**: todas las apps de la plataforma con el estado de sus procesos.
+- Lo que necesita `sudo` sigue por SSH: `sudo journalctl --vacuum-size=50M` y `sudo apt clean && sudo apt autoremove`.
 
 ### Respaldo de la base
 

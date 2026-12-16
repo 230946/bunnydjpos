@@ -166,6 +166,13 @@ router.post('/servidor/tablas/:tabla/borrar', async (req, res) => {
   } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
 });
 
+// ── Apps de la plataforma (catálogo + estado en pm2) ────────────
+router.get('/apps', async (_, res) => {
+  try {
+    const pm2 = await require('../monitor').procesosPm2();
+    res.json({ apps: require('../apps').listar(pm2), pm2_disponible: !!pm2 });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
 // ── Espacio en disco: qué ocupa y qué se puede limpiar ─────────
 const disco = () => require('../disco');
 const kb = b => `${Math.round((b || 0) / 1024)} KB`;

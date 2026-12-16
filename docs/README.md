@@ -8,10 +8,10 @@ y el super admin desde el que se administra toda la plataforma, incluidas las em
 
 | Documento | Contenido |
 |---|---|
-| [Arquitectura](#arquitectura) | Piezas del sistema y cómo se conectan (este documento) |
+| [Arquitectura](#arquitectura) | Piezas del sistema y cómo se conectan (este documento) || [Apps de la plataforma](apps.md) | Todas las apps: publicadas, módulos, sin publicar y proyectos aparte |
 | [Flujos](flujos.md) | Diagramas de los procesos principales: ingreso, venta, Bold, domicilios, citas, caja, despliegue |
 | [Base de datos](base-de-datos.md) | Las 78 tablas por área, con diagramas entidad-relación y todas las columnas |
-| [API](api.md) | Los 407 endpoints, quién puede llamarlos y en qué archivo están |
+| [API](api.md) | Los 421 endpoints, quién puede llamarlos y en qué archivo están |
 | [Conectores](conectores.md) | Servicios externos (Bold, correo, IA, DAMACore), variables de entorno y librerías |
 | [Instalación y operación](instalacion.md) | Montarlo en el PC, actualizar producción, comandos útiles, respaldo |
 | [Auditoría 2026-12](auditoria-2026-12.md) | Hallazgos, limpieza realizada y riesgos pendientes |
@@ -38,13 +38,17 @@ flowchart TB
       PANEL[Panel de empresas DAMACore<br/>:3009 solo 127.0.0.1]
       ERP1[DAMACore Mary'Velas<br/>maryvelas.djmpos.com]
       ERP2[DAMACore demo<br/>:3011]
+      PL[Plaza Local<br/>plaza.djmpos.com :3002]
     end
+    PG[(PostgreSQL<br/>Plaza Local)]
     DB[(MariaDB<br/>bunnydjpos)]
     SQ1[(SQLite por empresa)]
     UP[/uploads · atril/]
   end
   U1 & U2 & U3 --> NG
-  NG --> DJ & ERP1 & ERP2
+  NG --> DJ & ERP1 & ERP2 & PL
+  PL --> PG
+  DJ -. "pm2: apagar · prender<br/>reiniciar" .-> PL
   DJ --> DB & UP
   DJ -- "consola única<br/>clave interna" --> PANEL
   PANEL -- "crea / actualiza<br/>instalaciones" --> ERP1 & ERP2
@@ -56,7 +60,8 @@ flowchart TB
   ERP1 --> IA
 ```
 
-DAMACore (ERP/CRM) se documenta en su propio repositorio: `ordena-erp/docs/`.
+DAMACore (ERP/CRM) se documenta en su propio repositorio: `ordena-erp/docs/`; Plaza Local, en el README y el DEPLOY_MANUAL de `plaza-local`.
+Las dos aparecen también en **📚 Documentación** del super admin. La lista completa de apps está en [Apps de la plataforma](apps.md).
 
 ## Arquitectura
 
@@ -94,6 +99,9 @@ flowchart LR
 | Límites | `backend/middleware/limites.js` | Límite de intentos por IP para ingreso y domiciliarios |
 | Cuentas protegidas | `backend/middleware/cuentas.js` | La clave y el 2FA de un administrador (super admin o rol con permiso `personal`) solo los cambia el usuario maestro, o el propio administrador sabiendo su clave actual |
 | Rutas | `backend/routes/*.js` | Un archivo por módulo; ver [API](api.md) |
+| Monitor | `backend/monitor.js`, `backend/disco.js` | Rendimiento del servidor y de la base, procesos de pm2, tablas sin uso, espacio en disco y limpieza (panel 🖥️ Servidor) |
+| Tipos de negocio | `backend/tipos-negocio.js` | Apagar y prender tipos de negocio (`plataforma_tipos`); con el tipo apagado, sus usuarios no entran |
+| Catálogo de apps | `backend/apps.js` | La lista del menú 📱 Apps; ver [Apps de la plataforma](apps.md) |
 | Páginas | `frontend/*.html` | Cada pantalla es un HTML con su JavaScript dentro; utilidades compartidas en `frontend/js/` |
 | PWA | `frontend/pos-sw.js`, `manifest-*.json`, `/api/manifest/:app` | Instalación como app en celulares y tabletas |
 | Legal | `legal/` | Aviso de privacidad, términos y condiciones, registro de autoría |
@@ -108,7 +116,7 @@ flowchart LR
 | Peluquería / spa | `/peluqueria` → `pos-peluqueria.html` | `/peluqueria-admin` | `/reservas` (público), `/portal-empleado` |
 | Domicilios (cualquier tipo) | — | `/domicilios` | `/domiciliario`, `/rider` (enlace por pedido) |
 | Soporte técnico | `/soporte` | `/soporte-admin` | Base de conocimiento y academia públicas |
-| Plataforma | — | `/superadmin` | `analitica-superadmin.html`, consola DAMACore en `/damacore-panel/`, **📚 Documentación** (esta documentación, con descarga en PDF) |
+| Plataforma | — | `/superadmin` | `analitica-superadmin.html`, consola DAMACore en `/damacore-panel/`, **🏪 Tipos de negocio** (apagar y prender), **📱 Apps** (catálogo con estado en vivo), **🖥️ Servidor** (rendimiento, base de datos, apps de pm2, espacio en disco y limpieza), **📚 Documentación** (esta documentación, con descarga en PDF) |
 
 Pantallas generales: `/` (inicio comercial), `/login`, `/restablecer`, `/portal` (elige la app), `/turno` (fichaje), `/vitrina` (catálogo público), `/atril` (partituras y notas).
 

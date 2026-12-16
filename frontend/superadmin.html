@@ -76,7 +76,24 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
 .sv-h{font-size:15px;font-weight:600;margin:22px 0 4px}
 .sv-hsub{font-size:12px;color:var(--text2);margin-bottom:12px}
 .sv-tablas .sv-sql{font-family:ui-monospace,Consolas,monospace;font-size:11px;max-width:520px;word-break:break-word;color:var(--text)}
-.sv-tablas .sv-ancha{grid-column:1/-1}
+.sv-tablas .sv-ancha{grid-column:1/-1}.ap-grupo{font-size:15px;font-weight:600;margin:20px 0 4px}
+.ap-grupo small{display:block;font-size:12px;font-weight:400;color:var(--text2);margin-top:2px}
+.ap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin-top:10px}
+.ap-card{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.ap-top{display:flex;align-items:flex-start;gap:10px}
+.ap-ico{font-size:26px;line-height:1}
+.ap-nom{font-size:15px;font-weight:600}
+.ap-que{font-size:12.5px;color:var(--text2);line-height:1.45}
+.ap-datos{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12px}
+.ap-datos dt{color:var(--text2)}
+.ap-datos dd{margin:0;word-break:break-word}
+.ap-datos code{font-size:11px}
+.ap-nota{font-size:11.5px;color:var(--text2);background:var(--bg2);border-radius:8px;padding:7px 10px;line-height:1.4}
+.ap-acc{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.ap-acc .btn{font-size:11.5px;padding:4px 10px}
+.ap-proc{display:flex;flex-wrap:wrap;gap:4px}
+.ap-proc .sv-est{margin:0}
+.sv-est.gris{background:var(--bg3);color:var(--text2)}
 
 /* ── LOGIN ── */
 .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg3)}
@@ -318,7 +335,7 @@ tr:hover td{background:var(--bg2)}
     <button class="nav-btn" onclick="showPanel('actividad',this)">📜 Actividad</button>
     <button class="nav-btn" onclick="showPanel('contratos',this)">📄 Contratos</button>
     <button class="nav-btn" onclick="showPanel('damacore',this)">🧩 Empresas DAMACore</button>
-    <button class="nav-btn" onclick="showPanel('servidor',this)">🖥️ Servidor</button>
+    <button class="nav-btn" onclick="showPanel('apps',this)">📱 Apps</button>    <button class="nav-btn" onclick="showPanel('servidor',this)">🖥️ Servidor</button>
     <button class="nav-btn" onclick="showPanel('docs',this)">📚 Documentación</button>
     <div style="margin-top:auto;padding-top:16px;border-top:0.5px solid var(--border)">
       <button class="nav-btn" onclick="toggleFullscreenPOS()">⛶ Pantalla completa</button>
@@ -343,7 +360,7 @@ tr:hover td{background:var(--bg2)}
     <button class="sa-nav-icon" onclick="showPanel('actividad',this)">📜<span class="lbl">Actividad</span></button>
     <button class="sa-nav-icon" onclick="showPanel('contratos',this)">📄<span class="lbl">Contratos</span></button>
     <button class="sa-nav-icon" onclick="showPanel('damacore',this)">🧩<span class="lbl">DAMACore</span></button>
-    <button class="sa-nav-icon" onclick="showPanel('servidor',this)">🖥️<span class="lbl">Servidor</span></button>
+    <button class="sa-nav-icon" onclick="showPanel('apps',this)">📱<span class="lbl">Apps</span></button>    <button class="sa-nav-icon" onclick="showPanel('servidor',this)">🖥️<span class="lbl">Servidor</span></button>
     <button class="sa-nav-icon" onclick="showPanel('docs',this)">📚<span class="lbl">Docs</span></button>
     <div class="mob-sidebar-bot">
       <button class="sa-nav-icon" onclick="toggleFullscreenPOS()">⛶<span class="lbl">Pantalla</span></button>
@@ -584,6 +601,14 @@ tr:hover td{background:var(--bg2)}
         </div>
       </div>
 
+      <!-- APPS: catálogo de las apps de la plataforma (backend/apps.js) con su estado en pm2 -->
+      <div class="panel" id="panel-apps">
+        <div class="sv-head">
+          <div id="ap-resumen">Cargando…</div>
+          <button class="btn btn-outline btn-sm" onclick="cargarApps()">↻ Actualizar</button>
+        </div>
+        <div id="ap-lista"></div>
+      </div>
       <!-- DOCUMENTACIÓN TÉCNICA de DJPOS y DAMACore (docs/ de cada repositorio, vía /api/superadmin/docs) -->
       <div class="panel" id="panel-docs">
         <div class="doc-wrap">
@@ -1019,7 +1044,7 @@ function showPanel(p,btn){
   document.querySelectorAll('.sa-nav-icon').forEach(el=>el.classList.remove('active'));
   document.getElementById('panel-'+p).classList.add('active');
   if(btn) btn.classList.add('active');
-  const titles={dashboard:'Dashboard',negocios:'Negocios',usuarios:'Usuarios',establecimientos:'Por establecimiento',facturacion:'Facturación',planes:'Planes & Licencias',actividad:'Log de actividad',contratos:'Contratos',damacore:'Empresas DAMACore (ERP · CRM)',docs:'Documentación técnica',servidor:'Rendimiento del servidor'};
+  const titles={dashboard:'Dashboard',negocios:'Negocios',usuarios:'Usuarios',establecimientos:'Por establecimiento',facturacion:'Facturación',planes:'Planes & Licencias',actividad:'Log de actividad',contratos:'Contratos',damacore:'Empresas DAMACore (ERP · CRM)',docs:'Documentación técnica',servidor:'Rendimiento del servidor',apps:'Apps de la plataforma'};
   document.getElementById('topbar-title').textContent=titles[p]||p;
   if(p==='negocios'){ loadNegocios(); loadTipos(); }
   if(p==='usuarios') loadUsuarios();
@@ -1031,6 +1056,68 @@ function showPanel(p,btn){
   if(p==='damacore'){ const fr=document.getElementById('damacore-frame'); if(!fr.src) fr.src='/damacore-panel/'; }
   if(p==='docs') initDocs();
   if(p==='servidor') initServidor();
+  if(p==='apps') cargarApps();
+}
+
+// ── Apps de la plataforma ─────────────────────────────────────
+const AP_GRUPOS = [
+  ['produccion', 'Publicadas en el servidor', 'Cada una con su propio proceso en pm2'],
+  ['modulo', 'Módulos de DJPOS con página propia', 'Corren dentro del proceso de DJPOS'],
+  ['desarrollo', 'Hechas, sin publicar', 'El código está en una rama de GitHub'],
+  ['aparte', 'Proyectos aparte', 'No corren en este servidor'],
+  ['retirada', 'Retiradas', 'Se quitaron del servidor; el código queda guardado'],
+];
+const AP_ESTADO = { produccion:['ok','● Publicada'], modulo:['ok','● En DJPOS'], desarrollo:['alto','◐ Sin publicar'], aparte:['gris','○ Aparte'], retirada:['gris','✕ Retirada'] };
+async function cargarApps(){
+  const res = document.getElementById('ap-resumen'), box = document.getElementById('ap-lista');
+  try {
+    const d = await api('/superadmin/apps'), apps = d.apps;
+    const caidas = apps.flatMap(a => a.procesos).filter(p => p.estado !== 'online' && d.pm2_disponible);
+    res.innerHTML = `<b>${apps.length} apps</b> · ${apps.filter(a=>a.estado==='produccion').length} publicadas con proceso propio · ${apps.filter(a=>a.estado==='modulo').length} módulos de DJPOS · ${apps.filter(a=>a.estado==='desarrollo').length} sin publicar`
+      + (!d.pm2_disponible ? ' · <span style="color:var(--text2)">pm2 no está disponible en este equipo: sin estado en vivo</span>'
+        : caidas.length ? ` · <span class="sv-est mal" style="margin:0">▲ ${caidas.length} proceso${caidas.length===1?'':'s'} sin correr</span>` : ' · <span class="sv-est ok" style="margin:0">● Todos los procesos en línea</span>');
+    box.innerHTML = AP_GRUPOS.map(([g, tit, sub]) => {
+      const xs = apps.filter(a => a.estado === g);
+      return !xs.length ? '' : `<h3 class="ap-grupo">${tit}<small>${sub}</small></h3><div class="ap-grid">${xs.map(_apCard).join('')}</div>`;
+    }).join('');
+  } catch(e) { res.textContent = 'No se pudo cargar: ' + e.message; }
+}
+function _apCard(a){
+  const [cl, tx] = AP_ESTADO[a.estado] || ['gris', a.estado];
+  const fila = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  const proc = (a.procesos || []).map(p => {
+    const ok = p.estado === 'online', des = p.estado === 'desconocido';
+    return `<span class="sv-est ${ok?'ok':des?'gris':'mal'}" title="${ok&&p.desde?'en línea hace '+_svDur((Date.now()-p.desde)/1000)+' · '+_svBytes(p.memoria):''}">${ok?'●':des?'○':'▲'} ${_svE(p.nombre)}${ok||des?'':' · '+_svE(p.estado)}</span>`;
+  }).join('');
+  const repo = a.repo ? a.repo.split(' · ').map((r, i) => i ? _svE(r) : `<a href="https://github.com/${_svE(r)}" target="_blank" rel="noopener">${_svE(r)}</a>`).join(' · ') : '';
+  const acc = [
+    a.url ? `<a class="btn btn-sm btn-primary" href="${_svE(a.url)}" target="_blank" rel="noopener">↗ Abrir</a>` : '',
+    a.docs ? `<button class="btn btn-sm btn-outline" onclick="verDocsApp('${_svE(a.docs.sistema)}','${_svE(a.docs.archivo)}')">📚 Documentación</button>` : '',
+    a.pm2 && a.pm2.length ? `<button class="btn btn-sm btn-outline" onclick="showPanel('servidor',document.querySelector('.nav-btn[onclick*=servidor]'))">🖥️ Procesos</button>` : '',
+  ].join('');
+  return `<div class="stat-card ap-card">
+    <div class="ap-top"><span class="ap-ico">${a.icono||'📦'}</span><div style="flex:1"><div class="ap-nom">${_svE(a.nombre)}</div><span class="sv-est ${cl}" style="margin-top:4px">${tx}</span></div></div>
+    <div class="ap-que">${_svE(a.que)}</div>
+    <dl class="ap-datos">
+      ${fila('Dirección', a.url ? `<a href="${_svE(a.url)}" target="_blank" rel="noopener">${_svE(a.url.replace(/^https?:\/\//,''))}</a>` : '')}
+      ${fila('Procesos', proc ? `<div class="ap-proc">${proc}</div>` : '')}
+      ${fila('Puerto', a.puerto)}
+      ${fila('Tecnología', _svE(a.tecnologia))}
+      ${fila('Datos', _svE(a.base))}
+      ${fila('Código', repo)}
+      ${fila('Dónde', _svE(a.servidor))}
+      ${fila('Actualizar', a.actualizar ? `<code>${_svE(a.actualizar)}</code>` : '')}
+    </dl>
+    ${a.notas ? `<div class="ap-nota">${_svE(a.notas)}</div>` : ''}
+    ${acc ? `<div class="ap-acc">${acc}</div>` : ''}
+  </div>`;
+}
+async function verDocsApp(sis, arch){
+  showPanel('docs', document.querySelector('.nav-btn[onclick*="\'docs\'"]'));
+  for (let i = 0; i < 50 && !(DOC.lista && DOC.sis); i++) await new Promise(r => setTimeout(r, 100));
+  const s = DOC.lista && DOC.lista.find(x => x.id === sis);
+  if (!s || !s.disponible) { showToast('La documentación de esa app no está en este servidor'); return; }
+  docAbrir(sis, s.docs.some(d => d.archivo === arch) ? arch : s.docs[0].archivo);
 }
 
 // ── Servidor: rendimiento y procesos ──────────────────────────

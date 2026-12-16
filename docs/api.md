@@ -1,6 +1,6 @@
 # API de DJPOS
 
-> Inventario generado leyendo `backend/server.js` y `backend/routes/*.js` (407 endpoints).
+> Inventario generado leyendo `backend/server.js` y `backend/routes/*.js` (421 endpoints).
 > **Acceso** combina el middleware de la ruta con los `router.use(...)` que la preceden en su archivo.
 > «público» = no hay middleware: la ruta valida por su cuenta (token de un enlace, clave del negocio) o es abierta a propósito
 > (menú, reservas, webhook de Bold). «sesión» = cualquier usuario con sesión iniciada del negocio.
@@ -27,9 +27,9 @@
 | [Inventario](#inventario) | `/api/inventario` | 11 |
 | [Peluquería y spa](#peluquería-y-spa) | `/api/peluqueria` | 96 |
 | [Punto de venta (restaurante, bar, minimercado)](#punto-de-venta-restaurante-bar-minimercado) | `/api/pos` | 48 |
-| [Público (sin sesión)](#público-sin-sesión) | `/api/publico` | 5 |
+| [Público (sin sesión)](#público-sin-sesión) | `/api/publico` | 6 |
 | [Soporte técnico](#soporte-técnico) | `/api/soporte` | 46 |
-| [Super admin (plataforma)](#super-admin-plataforma) | `/api/superadmin` | 22 |
+| [Super admin (plataforma)](#super-admin-plataforma) | `/api/superadmin` | 35 |
 | [Fichaje de turno](#fichaje-de-turno) | `/api/turno` | 3 |
 | [Usuarios, personal y nómina](#usuarios-personal-y-nómina) | `/api/admin` | 27 |
 | [Vitrina pública](#vitrina-pública) | `/api/vitrina` | 1 |
@@ -208,8 +208,8 @@ Archivo: `backend/routes/documentacion.js` · prefijo `/api/superadmin/docs`
 
 | Método | Ruta | Acceso | Línea |
 |---|---|---|---|
-| GET | `/api/superadmin/docs/` | super admin (heredado de superadmin.js) | 45 |
-| GET | `/api/superadmin/docs/:sistema/:archivo` | super admin (heredado de superadmin.js) | 53 |
+| GET | `/api/superadmin/docs/` | super admin (heredado de superadmin.js) | 49 |
+| GET | `/api/superadmin/docs/:sistema/:archivo` | super admin (heredado de superadmin.js) | 57 |
 
 ## Domicilios
 
@@ -427,11 +427,12 @@ Archivo: `backend/routes/publico.js` · prefijo `/api/publico`
 
 | Método | Ruta | Acceso | Línea |
 |---|---|---|---|
-| GET | `/api/publico/menu/:negocio_id` | público | 17 |
-| GET | `/api/publico/mesa/:mesa_id` | público | 47 |
-| GET | `/api/publico/cuenta/:mesa_id` | público | 77 |
-| POST | `/api/publico/pedidos` | público | 122 |
-| GET | `/api/publico/pedidos/:id` | público | 200 |
+| GET | `/api/publico/tipos-apagados` | público | 18 |
+| GET | `/api/publico/menu/:negocio_id` | público | 22 |
+| GET | `/api/publico/mesa/:mesa_id` | público | 52 |
+| GET | `/api/publico/cuenta/:mesa_id` | público | 82 |
+| POST | `/api/publico/pedidos` | público | 127 |
+| GET | `/api/publico/pedidos/:id` | público | 205 |
 
 ## Soporte técnico
 
@@ -492,28 +493,41 @@ Archivo: `backend/routes/superadmin.js` · prefijo `/api/superadmin`
 
 | Método | Ruta | Acceso | Línea |
 |---|---|---|---|
-| GET | `/api/superadmin/negocios` | super admin | 136 |
-| POST | `/api/superadmin/negocios` | super admin | 148 |
-| PUT | `/api/superadmin/negocios/:id` | super admin | 178 |
-| POST | `/api/superadmin/negocios/:id/logo` | super admin | 192 |
-| GET | `/api/superadmin/negocios/:id/ordena` | super admin | 224 |
-| PUT | `/api/superadmin/negocios/:id/ordena` | super admin | 230 |
-| DELETE | `/api/superadmin/negocios/:id/ordena` | super admin | 247 |
-| GET | `/api/superadmin/negocios/:id/uso` | super admin | 252 |
-| DELETE | `/api/superadmin/negocios/:id` | super admin | 267 |
-| POST | `/api/superadmin/negocios/:id/crear-admin` | super admin | 316 |
-| PUT | `/api/superadmin/usuarios/:id/password` | super admin, usuario maestro | 347 |
-| PUT | `/api/superadmin/usuarios/:id/2fa` | super admin, usuario maestro | 372 |
-| GET | `/api/superadmin/usuarios` | super admin | 385 |
-| GET | `/api/superadmin/reportes` | super admin | 403 |
-| GET | `/api/superadmin/series-mensuales` | super admin | 460 |
-| GET | `/api/superadmin/planes` | super admin | 515 |
-| PUT | `/api/superadmin/planes/:negocio_id` | super admin | 530 |
-| GET | `/api/superadmin/actividad` | super admin | 551 |
-| GET | `/api/superadmin/contratos` | super admin | 567 |
-| POST | `/api/superadmin/contratos` | super admin | 579 |
-| PUT | `/api/superadmin/contratos/:id` | super admin | 600 |
-| DELETE | `/api/superadmin/contratos/:id` | super admin | 616 |
+| GET | `/api/superadmin/negocios` | super admin | 137 |
+| GET | `/api/superadmin/servidor` | super admin | 150 |
+| POST | `/api/superadmin/servidor/tablas/:tabla/borrar` | super admin | 156 |
+| GET | `/api/superadmin/apps` | super admin | 170 |
+| GET | `/api/superadmin/servidor/disco` | super admin | 179 |
+| POST | `/api/superadmin/servidor/disco/imagenes/mover` | super admin | 184 |
+| POST | `/api/superadmin/servidor/disco/lotes/:lote/devolver` | super admin | 192 |
+| POST | `/api/superadmin/servidor/disco/lotes/:lote/borrar` | super admin | 199 |
+| POST | `/api/superadmin/servidor/disco/logs/vaciar` | super admin | 208 |
+| POST | `/api/superadmin/servidor/disco/paquetes/borrar` | super admin | 216 |
+| POST | `/api/superadmin/servidor/pm2/:nombre/:accion` | super admin | 224 |
+| POST | `/api/superadmin/servidor/disco/npm/limpiar` | super admin | 233 |
+| GET | `/api/superadmin/tipos` | super admin | 241 |
+| PUT | `/api/superadmin/tipos/:tipo` | super admin | 254 |
+| POST | `/api/superadmin/negocios` | super admin | 266 |
+| PUT | `/api/superadmin/negocios/:id` | super admin | 298 |
+| POST | `/api/superadmin/negocios/:id/logo` | super admin | 317 |
+| GET | `/api/superadmin/negocios/:id/ordena` | super admin | 349 |
+| PUT | `/api/superadmin/negocios/:id/ordena` | super admin | 355 |
+| DELETE | `/api/superadmin/negocios/:id/ordena` | super admin | 372 |
+| GET | `/api/superadmin/negocios/:id/uso` | super admin | 377 |
+| DELETE | `/api/superadmin/negocios/:id` | super admin | 392 |
+| POST | `/api/superadmin/negocios/:id/crear-admin` | super admin | 441 |
+| PUT | `/api/superadmin/usuarios/:id/password` | super admin, usuario maestro | 472 |
+| PUT | `/api/superadmin/usuarios/:id/2fa` | super admin, usuario maestro | 497 |
+| GET | `/api/superadmin/usuarios` | super admin | 510 |
+| GET | `/api/superadmin/reportes` | super admin | 528 |
+| GET | `/api/superadmin/series-mensuales` | super admin | 585 |
+| GET | `/api/superadmin/planes` | super admin | 640 |
+| PUT | `/api/superadmin/planes/:negocio_id` | super admin | 655 |
+| GET | `/api/superadmin/actividad` | super admin | 676 |
+| GET | `/api/superadmin/contratos` | super admin | 692 |
+| POST | `/api/superadmin/contratos` | super admin | 706 |
+| PUT | `/api/superadmin/contratos/:id` | super admin | 727 |
+| DELETE | `/api/superadmin/contratos/:id` | super admin | 743 |
 
 ## Fichaje de turno
 
