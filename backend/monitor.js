@@ -363,4 +363,4 @@ async function borrarTablaSinUso(tabla) {
   return { tabla: nombre, filas: filas.length, respaldo: path.relative(path.join(__dirname, '..'), archivo) };
 }
 
-module.exports = { medirPeticiones, estado, borrarTablaSinUso, accionPm2 };
+module.exports = { medirPeticiones, estado, borrarTablaSinUso, accionPm2, procesosPm2 };
