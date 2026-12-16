@@ -166,6 +166,70 @@ router.post('/servidor/tablas/:tabla/borrar', async (req, res) => {
   } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
 });
 
+// ── Espacio en disco: qué ocupa y qué se puede limpiar ─────────
+const disco = () => require('../disco');
+const kb = b => `${Math.round((b || 0) / 1024)} KB`;
+router.get('/servidor/disco', async (req, res) => {
+  try { res.json(await disco().estado(req.query.forzar === '1')); }
+  catch (e) { res.status(e.status || 500).json({ error: e.message }); }
+});
+// Mueve a backend/respaldos/uploads/<lote> las imágenes que nadie usa (todas o las indicadas)
+router.post('/servidor/disco/imagenes/mover', async (req, res) => {
+  try {
+    const r = await disco().moverSinUso(req.body?.nombres);
+    if (r.archivos) logAct(null, null, req.user?.id, req.user?.nombre, 'imagenes_sin_uso',
+      `${r.archivos} imágenes (${kb(r.bytes)}) movidas al lote ${r.lote}`, req.ip);
+    res.json({ ok: true, ...r });
+  } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
+});
+router.post('/servidor/disco/lotes/:lote/devolver', async (req, res) => {
+  try {
+    const r = await disco().devolverLote(req.params.lote);
+    logAct(null, null, req.user?.id, req.user?.nombre, 'imagenes_devueltas', `${r.archivos} imágenes del lote ${req.params.lote}`, req.ip);
+    res.json({ ok: true, ...r });
+  } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
+});
+router.post('/servidor/disco/lotes/:lote/borrar', async (req, res) => {
+  try {
+    if ((req.body?.confirmar || '').trim().toUpperCase() !== 'BORRAR')
+      return res.status(400).json({ error: 'Escribe BORRAR para confirmar' });
+    const r = await disco().borrarLote(req.params.lote);
+    logAct(null, null, req.user?.id, req.user?.nombre, 'respaldo_borrado', `lote ${req.params.lote}: ${r.archivos} imágenes (${kb(r.bytes)})`, req.ip);
+    res.json({ ok: true, ...r });
+  } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
+});
+router.post('/servidor/disco/logs/vaciar', async (req, res) => {
+  try {
+    const r = await disco().vaciarLogs();
+    logAct(null, null, req.user?.id, req.user?.nombre, 'logs_vaciados', `${r.archivos} registros de pm2 (${kb(r.bytes)})`, req.ip);
+    res.json({ ok: true, ...r });
+  } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
+});
+// Borra paquetes .tar.gz/.zip viejos (todos o las rutas indicadas, siempre de la lista que se detectó)
+router.post('/servidor/disco/paquetes/borrar', async (req, res) => {
+  try {
+    const r = await disco().borrarPaquetes(req.body?.rutas);
+    logAct(null, null, req.user?.id, req.user?.nombre, 'paquetes_borrados', `${r.archivos} paquetes (${kb(r.bytes)})`, req.ip);
+    res.json({ ok: true, ...r });
+  } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
+});
+// Apagar / prender / reiniciar apps de pm2
+router.post('/servidor/pm2/:nombre/:accion', async (req, res) => {
+  try {
+    const { nombre, accion } = req.params;
+    const r = await require('../monitor').accionPm2(nombre, accion);
+    const txt = { stop: 'apagada', start: 'prendida', restart: 'reiniciada' }[accion];
+    logAct(null, null, req.user?.id, req.user?.nombre, 'pm2_' + accion, `app ${nombre} ${txt}`, req.ip);
+    res.json({ ok: true, ...r });
+  } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
+});
+router.post('/servidor/disco/npm/limpiar', async (req, res) => {
+  try {
+    const r = await disco().limpiarNpm();
+    logAct(null, null, req.user?.id, req.user?.nombre, 'cache_npm', `caché de npm limpia (${kb(r.bytes)})`, req.ip);
+    res.json({ ok: true, ...r });
+  } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
+});
 // ── Tipos de negocio: apagar / prender ─────────────────────────
 router.get('/tipos', async (_, res) => {
   try {
