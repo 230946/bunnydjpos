@@ -39,7 +39,20 @@ Después de fusionar los cambios en `main` en GitHub:
 sudo -u bunnyburgerdj -i bash /home/bunnyburgerdj/bunnydjpos/deploy.sh
 ```
 
-El script hace `git pull`, `npm install --omit=dev`, `pm2 restart bunnydjpos` y prueba `/api/health`. Las migraciones corren solas al reiniciar.
+El script hace `git pull` y `npm install --omit=dev`, comprueba la licencia, genera el frontend ofuscado en `frontend-dist/`, hace `pm2 restart bunnydjpos` y prueba `/api/health`. Las migraciones corren solas al reiniciar. Si la licencia no es válida, **no reinicia**: la versión anterior sigue en línea.
+
+### Licencia y frontend ofuscado (protección contra copias)
+
+- **Licencia.** DJPOS solo atiende los dominios de la línea `LICENCIA=…` de `backend/.env`, firmada con la llave privada del autor (Ed25519; la misma de DAMACore, pero la licencia dice `producto: djpos` y no sirve en DAMACore ni al revés). Con otro dominio, o sin licencia, todo responde «Licencia no válida» (503). La de djmpos.com no vence. El webhook de Bold siempre entra.
+- Sin licencia, DJPOS solo funciona en el propio equipo (`http://localhost:3001`, sin proxy): así siguen funcionando `iniciar-todo.bat` y las pruebas.
+- Se emite en el equipo del autor (la llave está en `C:\Users\jlman\.damacore-licencias\privada.txt`, fuera de los repositorios):
+  ```powershell
+  node "C:\Users\jlman\OneDrive\Escritorio\DJMPOS\Ordena y Bold\ordena-erp\deploy\emitir-licencia.js" C:\Users\jlman\.damacore-licencias\privada.txt djmpos.com,www.djmpos.com 0 --producto=djpos
+  ```
+  y la línea que imprime se agrega a `~/bunnydjpos/backend/.env` (el programa la toma sola en menos de un minuto). Comprobarla: `cd ~/bunnydjpos/backend && node licencia.js --comprobar`.
+  Si DJPOS se publica en otro dominio, hay que emitir una licencia que lo incluya.
+- **Frontend ofuscado.** `backend/scripts/ofuscar-frontend.js` copia `frontend/` a `frontend-dist/` (fuera de git) sin comentarios y con el JavaScript comprimido y las variables internas renombradas; los nombres globales se conservan porque los usan los `onclick`. El servidor sirve `frontend-dist/` si existe; en el PC, sin esa carpeta, sirve el original. Usa `esbuild` (dependencia opcional del backend).
+- Código: `backend/licencia.js`, `backend/scripts/ofuscar-frontend.js`, `deploy.sh`.
 
 ### Comandos útiles
 

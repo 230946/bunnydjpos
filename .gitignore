@@ -1,4 +1,8 @@
 node_modules/
+# Frontend ofuscado que genera deploy.sh (backend/scripts/ofuscar-frontend.js)
+frontend-dist/
+frontend-dist.tmp/
+frontend-dist.viejo/
 backend/.env
 backend/uploads/
 backend/respaldos/

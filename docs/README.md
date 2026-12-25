@@ -105,6 +105,7 @@ flowchart LR
 | Páginas | `frontend/*.html` | Cada pantalla es un HTML con su JavaScript dentro; utilidades compartidas en `frontend/js/` |
 | PWA | `frontend/pos-sw.js`, `manifest-*.json`, `/api/manifest/:app` | Instalación como app en celulares y tabletas |
 | Legal | `legal/` | Aviso de privacidad, términos y condiciones, registro de autoría |
+| Licencia | `backend/licencia.js`, `backend/scripts/ofuscar-frontend.js` | Solo atiende los dominios de la licencia firmada (`LICENCIA` en `.env`); en producción sirve el frontend ofuscado de `frontend-dist/`. Ver [Instalación](instalacion.md#licencia-y-frontend-ofuscado-protección-contra-copias) |
 
 ### Tipos de negocio y sus pantallas
 
