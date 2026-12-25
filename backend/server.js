@@ -48,6 +48,12 @@ app.use(require('./monitor').medirPeticiones);
 // Webhook de Bold: va antes de express.json porque la firma se calcula sobre
 // los bytes exactos del cuerpo.
 app.post('/api/webhooks/bold/:negocioId', express.raw({ type: '*/*', limit: '1mb' }), boldRouter.webhook);
+// Licencia (ver licencia.js): fuera de los dominios de la licencia no se abre nada. El webhook de Bold, arriba,
+// siempre entra para no perder pagos ya hechos.
+const licencia = require('./licencia');
+app.use(licencia.middleware);
+{ const l = licencia.resumen(); if (l.ok) console.log('Licencia de DJPOS:', l.dominios.join(', '), l.vence ? '· vence ' + l.vence.slice(0, 10) : '· sin vencimiento');
+  else console.warn(`⚠ Sin licencia válida (${l.motivo}): DJPOS solo responde en http://localhost directo.`); }
 app.use(express.json({ limit: '10mb' }));
 app.use('/uploads', express.static(process.env.UPLOADS_DIR || './uploads'));
 // Respaldo: algunos navegadores piden /favicon.ico directo, sin importar el
@@ -65,7 +71,11 @@ app.use((req, res, next) => {
 app.use('/atril/api', atrilRouter);
 
 // ── Servir frontend desde el servidor (evita problema file://) ────
-const frontendPath = path.join(__dirname, '..', 'frontend');
+// En producción se sirve la copia ofuscada que genera deploy.sh (scripts/ofuscar-frontend.js) en frontend-dist/;
+// si no existe (desarrollo), el frontend original.
+const frontendDist = path.join(__dirname, '..', 'frontend-dist');
+const frontendPath = require('fs').existsSync(path.join(frontendDist, 'inicio.html')) ? frontendDist : path.join(__dirname, '..', 'frontend');
+if (frontendPath === frontendDist) console.log('Frontend: copia ofuscada (frontend-dist/)');
 app.disable('etag');  // sin cache en desarrollo
 app.use(express.static(frontendPath, { etag: false, lastModified: false }));
 // Rutas directas para cada panel
